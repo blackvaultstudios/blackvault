@@ -5,6 +5,20 @@
   else root.BlackvaultI18n=api.init(root);
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
   const ar={
+    "Write your deduction":"اكتب استنتاجك",
+    "Enter the matching reference number":"اكتب رقم العينة المطابقة",
+    "Incorrect attempts reduce your accuracy score.":"تقلل المحاولات الخاطئة من نقاط الدقة.",
+    "Verify this step before moving on. Incorrect attempts reduce your accuracy score.":"تحقق من هذه الخطوة قبل المتابعة. تقلل المحاولات الخاطئة من نقاط الدقة.",
+    "Write the suspect’s name":"اكتب اسم المشتبه به",
+    "Describe the motive":"اشرح الدافع",
+    "Describe the method":"اشرح الطريقة",
+    "Write three exhibit codes separated by commas":"اكتب رموز ثلاثة أدلة وافصل بينها بفواصل",
+    "Write who did it, why, how, and three supporting exhibit codes. Your score and the solution appear after you submit.":"اكتب من المسؤول ولماذا وكيف، وثلاثة رموز لأدلة داعمة. تظهر نتيجتك والحل بعد تقديم التقرير.",
+    "Checkpoint accuracy":"دقة التحقق من المراحل",
+    "Master Detective":"محقق خبير",
+    "Senior Investigator":"محقق أول",
+    "Detective":"محقق",
+    "Rookie":"محقق مبتدئ",
     "Open each clue and inspect its records. Review CCTV footage and verify forensic comparisons before collecting the clue.":"افتح كل دليل وافحص سجلاته. راجع تسجيلات المراقبة وتحقق من المقارنات الجنائية قبل جمع الدليل.",
     "Forensic laboratory":"مختبر الأدلة الجنائية",
     "FINGERPRINT ANALYSIS":"تحليل البصمات",
@@ -111,10 +125,11 @@
     });
     d.querySelectorAll("a[href]").forEach(el=>{
       const href=el.getAttribute("href");
-      if(href.startsWith("index.html")||href.startsWith("investigate.html"))el.href=api.url(href);
+      if(href.startsWith("index.html")||href.startsWith("investigate.html")||href.startsWith("multiplayer.html"))el.href=api.url(href);
     });
     if(api.isArabic && !d.body.classList.contains("investigation-body"))d.title="BLACKVAULT — لكل سر حكاية";
     return api;
   }
   return {create,init,ar};
 });
+

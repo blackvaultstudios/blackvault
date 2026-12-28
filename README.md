@@ -3,7 +3,73 @@
 **Every secret has a story.**  
 A cinematic detective-game platform by BLACKVAULT STUDIOS.
 
-## Play
+## V8 development preview — not deployed
+
+This branch adds an initial **free local-network multiplayer** version and written
+answers to both solo and shared investigations. It is not the live GitHub Pages
+release. Do not merge or deploy without the owner's separate approval.
+
+### Play with friends on the same Wi-Fi (2–6 detectives)
+
+1. Install Node.js (18+) if needed.
+2. Clone/download this development branch, then run from the project directory:
+
+   ```sh
+   node multiplayer/server.js
+   ```
+
+3. On the host computer open `http://localhost:8080/multiplayer.html`.
+   Friends on the same trusted Wi-Fi open `http://HOST-LAN-IP:8080/multiplayer.html`
+   (replace HOST-LAN-IP with the computer's local IP address).
+4. Create a private room, choose any of the six cases, and share its code.
+   Each detective joins with a name and chooses English or Arabic.
+   The host alone closes the final report. Everyone receives the result.
+
+No subscriptions, API keys, databases or external dependencies are needed.
+The server synchronizes evidence, interviews, lab comparisons, CCTV review,
+timeline, four connections, checkpoints, chat and the final report. Updates
+use authenticated room requests and revision checks. Sessions survive refresh
+in the same tab; local room state survives server restarts through
+`.blackvault-rooms.json` (ignored by Git). Inactive rooms expire after 24 hours.
+The local server is meant for a trusted network: do not expose it directly
+to the public internet. Internet rooms need a separate secure hosting decision,
+not GitHub Pages alone. HTTPS, public-service abuse protection, recovery across
+different browsers, host transfer, and moderation remain future work.
+
+### Written answers
+
+No answer options are presented for the three deduction questions, final
+accusation, forensic match number or connection exhibit codes. Timeline still
+uses reorder controls. English and Arabic responses are checked with authored
+concept groups and canonical phrases; unrelated answers are rejected without
+revealing solutions. This is a deterministic checker, not AI: it cannot
+understand every valid paraphrase, negation, or spelling mistake. The original
+case files still ship answers to the browser, so this is not tamper-resistant.
+Verified earlier deductions stay reviewable. Solo final-report drafts save
+locally. Older completed solo results preserve their original scoring.
+
+New reports are scored out of 100: culprit 25, motive 10, method 10,
+three supporting exhibits 20, verified connections 15, timeline 10, and
+checkpoint accuracy 10 (minus two per failed verification, floor zero).
+Ranks: Master Detective (90+), Senior Investigator (75+), Detective (60+),
+Rookie (below 60).
+
+### Tests
+
+```sh
+node --test tests/*.test.js
+```
+
+The tests cover all six case workflows, bilingual typed answers, legacy saves,
+wrong-answer handling, room authentication, synchronization, scoring, and
+server restart persistence. Optional real-browser regression:
+`node tests/browser-multiplayer.cjs` requires Playwright and Chromium installed
+locally; it has not yet been run successfully in the development environment.
+Mobile visual inspection and CCTV playback still need verification on actual
+browsers. The original two CCTV clips are reused; no additional footage or
+story expansion is included in this milestone.
+
+## Play (original release documentation)
 
 Open `index.html` in a modern browser (or serve the project through a static HTTP server), select any case, and begin the investigation. No build step or registration is needed.
 
@@ -61,7 +127,7 @@ The case library opens investigations directly, puts the introductory case first
 
 This is a local-browser solo release. All case answers are included in client-side data; it is not a tamper-resistant competitive game. Progress is per browser/device and not synchronized. CCTV videos are AI-generated fictional recreations rather than actual surveillance recordings. Retained record descriptions remain available for precise clues, and not every case has moving footage yet. The homicide case describes fictional death without graphic detail.
 
-Multiplayer is deliberately deferred until the project owner and developer plan the room, hosting, database and synchronization architecture together. Account progression, actual suspect portraits, more visual evidence, and real-browser/device verification remain future work.
+In the original live release, multiplayer is unavailable; the V8 development branch adds the local-network prototype described above. Account progression, actual suspect portraits, more visual evidence, and real-browser/device verification remain future work.
 
 © 2026 BLACKVAULT STUDIOS
 
@@ -73,3 +139,4 @@ Eleven fictional lab comparisons are available across all six cases: fingerprint
 The two existing original fictional CCTV MP4 reconstructions (archive and railway station) support native video controls, ±5-second seeks, replay, speed selection, elapsed time and retry. Retained archive descriptions are reviewed independently of the short video; frame navigation does not reload the player and reviews are saved. Both files are H.264/yuv420p with no decoding errors. Cases without a CCTV record retain their original evidence-based narratives.
 
 Run the game tests with `node --test tests/*.test.js`.
+

@@ -52,7 +52,7 @@
     }
     return result;
   }
-  function initial(data){return {version:1,choiceSeed:Math.floor(Math.random()*4294967296),checkpoints:[],discovered:[],forensics:[],cameraFrames:{},interviews:[],timeline:[...data.timelineStart],connections:[],notes:"",result:null};}
+  function initial(data){return {version:1,choiceSeed:Math.floor(Math.random()*4294967296),failedAttempts:0,reportDraft:{},checkpoints:[],discovered:[],forensics:[],cameraFrames:{},interviews:[],timeline:[...data.timelineStart],connections:[],notes:"",result:null};}
   function normalize(data,state){
     const base=initial(data);
     if(!state||state.version!==1)return base;
@@ -66,13 +66,14 @@
     const interviews=unique(Array.isArray(state.interviews)?state.interviews.filter(x=>questions.has(x)):[]);
     const tl=Array.isArray(state.timeline)&&state.timeline.length===events.size&&unique(state.timeline).length===events.size&&state.timeline.every(x=>events.has(x))?state.timeline:base.timeline;
     const connections=unique(Array.isArray(state.connections)?state.connections.filter(x=>typeof x==="string"&&x.split("|").length===2&&x.split("|").every(y=>discovered.includes(y))&&x.split("|")[0]!==x.split("|")[1]).map(x=>pair(...x.split("|"))):[]);
-    const next={...base,choiceSeed:Number.isInteger(state.choiceSeed)&&state.choiceSeed>=0&&state.choiceSeed<=4294967295?state.choiceSeed:base.choiceSeed,discovered,forensics,cameraFrames,interviews,timeline:tl,connections,notes:typeof state.notes==="string"?state.notes.slice(0,4000):""};
+    const reportDraft=Object.fromEntries(["suspect","motive","method","evidence"].filter(k=>typeof state.reportDraft?.[k]==="string").map(k=>[k,state.reportDraft[k].slice(0,1000)]));
+    const next={...base,reportDraft,failedAttempts:Number.isSafeInteger(state.failedAttempts)&&state.failedAttempts>=0?state.failedAttempts:0,choiceSeed:Number.isInteger(state.choiceSeed)&&state.choiceSeed>=0&&state.choiceSeed<=4294967295?state.choiceSeed:base.choiceSeed,discovered,forensics,cameraFrames,interviews,timeline:tl,connections,notes:typeof state.notes==="string"?state.notes.slice(0,4000):""};
     const saved=Array.isArray(state.checkpoints)?state.checkpoints:[];
     for(const stage of checkpointStages){
       if(!saved.includes(stage)||!stageReady(data,next,stage)||(stage==="timeline"&&!timelineCorrect(data,next))||(stage==="board"&&!boardCorrect(data,next)))break;
       next.checkpoints.push(stage);
     }
-    if(state.result&&validAccusation(data,state.result.answers)){try{next.result=grade(data,next,state.result.answers)}catch{}}
+    if(state.result?.written){try{next.result=gradeWritten(data,next,state.result.answers,state.result.correct)}catch{}}else if(state.result&&validAccusation(data,state.result.answers)){try{next.result=grade(data,next,state.result.answers)}catch{}}
     return next;
   }
   function validAccusation(data,a){return !!a&&data.suspects.some(x=>x.id===a.suspect)&&data.answers.motive.some(x=>x[0]===a.motive)&&data.answers.method.some(x=>x[0]===a.method)&&Array.isArray(a.evidence)&&new Set(a.evidence).size===a.evidence.length&&a.evidence.length<=3&&a.evidence.every(x=>data.evidence.some(e=>e.id===x));}
@@ -89,5 +90,13 @@
     const score=theory+discoveries+interviews+timeline+deduction+proof;
     return {answers:{...a,evidence:[...a.evidence]},correct,score,parts:{theory,discoveries,interviews,timeline,deduction,proof},solved:Object.values(correct).every(Boolean)};
   }
-  return {initial,normalize,pair,grade,validAccusation,stages,checkpointStages,choiceOrders,stageReady,timelineCorrect,boardCorrect,boardProgress,canOpen,invalidateFrom,verifyCheckpoint};
+  function gradeWritten(data,state,a,correct){
+    if(!a||!["suspect","motive","method"].every(k=>typeof a[k]==="string"&&a[k].trim()&&a[k].length<=1000&&typeof correct?.[k]==="boolean")||!Array.isArray(a.evidence)||a.evidence.length!==3||new Set(a.evidence).size!==3||!a.evidence.every(x=>state.discovered.includes(x)))throw Error("Select valid answers and three inspected evidence items.");
+    const theory=(correct.suspect?25:0)+(correct.motive?10:0)+(correct.method?10:0),proof=Math.round(a.evidence.filter(x=>data.solution.keyEvidence.includes(x)).length*20/3);
+    const timeline=timelineCorrect(data,state)?10:0,deduction=boardCorrect(data,state)?15:0,accuracy=Math.max(0,10-2*(state.failedAttempts||0));
+    const parts={theory,timeline,deduction,proof,accuracy},score=Object.values(parts).reduce((n,v)=>n+v,0);
+    return {written:true,answers:{...a,evidence:[...a.evidence]},correct:{...correct},parts,score,solved:Object.values(correct).every(Boolean),rank:score>=90?"master":score>=75?"senior":score>=60?"detective":"rookie"};
+  }
+  return {gradeWritten,initial,normalize,pair,grade,validAccusation,stages,checkpointStages,choiceOrders,stageReady,timelineCorrect,boardCorrect,boardProgress,canOpen,invalidateFrom,verifyCheckpoint};
 });
+

@@ -57,15 +57,19 @@ function mockRun(c,store,lang="en"){
   let f;
   const locale=require("../i18n").create(lang);
   locale.url=x=>x; locale.localizeCase=c=>lang==="ar"?require("../cases/ar").localize(c):c;
-  const win={BlackvaultCases:cases,BlackvaultCore:core,BlackvaultI18n:locale,BlackvaultCheckpoints:checkpoints,BlackvaultForensics:lab,scrollTo(){}};
+  const win={BlackvaultCases:cases,BlackvaultCore:core,BlackvaultI18n:locale,BlackvaultCheckpoints:checkpoints,BlackvaultForensics:lab,BlackvaultWritten:require("../cases/written-answers"),scrollTo(){}};
   const ctx={window:win,document:{getElementById:element,querySelectorAll(){return[]}},location:{search:"?case="+c.id,replace(){throw Error("Unexpected redirect")}},URLSearchParams,innerWidth:1200,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},setTimeout(){},clearTimeout(){},FormData:class{constructor(){this.v=f}get(k){return this.v[k]}getAll(k){return this.v[k]}}};
   vm.runInNewContext(ui,ctx);
-  const click=(action,dataset={})=>element("investigationPanel").handlers.click({target:{closest(){return {dataset:{action,...dataset}}}}});
+  let activeRecord;const click=(action,dataset={})=>{if(action==="inspect")activeRecord=dataset.id;return element("investigationPanel").handlers.click({target:{closest(){return {dataset:{action,...dataset}}}}})};
   const nav=view=>element("workspaceNav").handlers.click({target:{closest(){return {dataset:{view}}}}});
   const submit=id=>element("investigationPanel").handlers.submit({target:{id},preventDefault(){}});
   const state=()=>JSON.parse(store.get("blackvault:"+c.number+":v1"));
-  const check=(stage,wrong=false)=>{const q=checkpoints.question(c.id,stage,lang);f={checkpointAnswer:q?String(wrong?(q.correct+1)%q.options.length:q.correct):null};submit("checkpointForm")};
-  return {element,click,nav,submit,state,check,setAnswers:a=>f=a};
+  const check=(stage,wrong=false)=>{const q=checkpoints.question(c.id,stage,lang);f={checkpointAnswer:q?(wrong?q.options[(q.correct+1)%q.options.length]:q.options[q.correct]):null};submit("checkpointForm")};
+  return {element,click,nav,submit,state,check,setAnswers:a=>{
+    if(a.labAnswer!==undefined){f={labAnswer:String(lab.order(c.id,activeRecord,state().choiceSeed,core).indexOf(a.labAnswer)+1)}}
+    else if(a.suspect){const d=lang==="ar"?require("../cases/ar").localize(c):c;f={suspect:d.suspects.find(x=>x.id===a.suspect).name,motive:d.answers.motive.find(x=>x[0]===a.motive)[1],method:d.answers.method.find(x=>x[0]===a.method)[1],evidence:a.evidence.map(id=>c.evidence.find(e=>e.id===id).code).join(", ")}}
+    else f=a
+  }};
 }
 test("all six case routes run through interactive handlers and keep independent results",()=>{
   const store=new Map();
@@ -111,21 +115,21 @@ test("all six case routes run through interactive handlers and keep independent 
     }
     w.check("timeline");assert.match(w.element("investigationPanel").innerHTML,/Next: connect clues/);
     w.nav("board");w.check("board");assert.match(w.element("investigationPanel").innerHTML,/Not quite/);
-    for(const l of c.links){w.element("linkA").value=l.a;w.element("linkB").value=l.b;w.submit("boardForm")}
+    for(const l of c.links){w.element("linkA").value=c.evidence.find(e=>e.id===l.a).code;w.element("linkB").value=c.evidence.find(e=>e.id===l.b).code;w.submit("boardForm")}
     w.check("board");assert.match(w.element("investigationPanel").innerHTML,/Next: submit your answer/);
     w.element("notes").value=c.title+" evidence verified";
     w.element("notes").handlers.input();
     w.nav("accuse");w.setAnswers(answers(c));w.submit("accusationForm");
     assert.equal(w.element("confirmDialog").open,true);
     w.element("acceptConfirm").handlers.click();
-    assert.equal(w.state().result.score,100);
-    const reloaded=mockRun(c,store);assert.equal(reloaded.state().result.score,100);
+    assert.equal(w.state().result.score,90+Math.max(0,10-2*w.state().failedAttempts));
+    const reloaded=mockRun(c,store);assert.equal(reloaded.state().result.score,w.state().result.score);
     assert.equal(reloaded.element("notes").value,c.title+" evidence verified");
     assert.match(reloaded.element("investigationPanel").innerHTML,/Case solved/);
   }
   assert.equal(store.size,6);
   const w=mockRun(cases["last-train"],store);w.element("resetCase").handlers.click();w.element("acceptConfirm").handlers.click();
-  assert.equal(w.state().result,null);assert.equal(JSON.parse(store.get("blackvault:002:v1")).result.score,100);
+  assert.equal(w.state().result,null);assert.ok(JSON.parse(store.get("blackvault:002:v1")).result.score>=90);
 });
 
 test("Arabic translation is complete for all case content and preserves scoring identifiers",()=>{
@@ -184,7 +188,7 @@ test("language switch preserves evidence, questions, notes and results across al
     localized.check("suspects");localized.nav("timeline");assert.match(localized.element("investigationPanel").innerHTML,/أعد ترتيب الأحداث/);
     for(let i=0;i<c.timeline.length;i++){let j=localized.state().timeline.indexOf(c.timeline[i].id);while(j>i){localized.click("move",{index:String(j),delta:"-1"});j--}}
     localized.check("timeline");localized.nav("board");assert.match(localized.element("investigationPanel").innerHTML,/اربط الأدلة/);
-    for(const l of c.links){localized.element("linkA").value=l.a;localized.element("linkB").value=l.b;localized.submit("boardForm")}
+    for(const l of c.links){localized.element("linkA").value=c.evidence.find(e=>e.id===l.a).code;localized.element("linkB").value=c.evidence.find(e=>e.id===l.b).code;localized.submit("boardForm")}
     localized.check("board");localized.nav("accuse");assert.match(localized.element("investigationPanel").innerHTML,/من المسؤول/);
     localized.setAnswers(answers(c));localized.submit("accusationForm");localized.element("acceptConfirm").handlers.click();
     assert.equal(localized.state().result.score,100);assert.match(localized.element("investigationPanel").innerHTML,/تم حل القضية/);
@@ -238,14 +242,13 @@ test("old saves keep collected evidence and newly verified checkpoints survive l
   assert.equal(next.choiceSeed,s.choiceSeed);assert.deepEqual(next.checkpoints,s.checkpoints);assert.deepEqual(next.discovered,s.discovered);
 });
 
-test("visible checkpoint choices retain their shuffled order after a wrong attempt and language switch",()=>{
-  for(const c of Object.values(cases)){
-    const store=new Map(),en=mockRun(c,store);
-    const optionOrder=w=>[...w.element("investigationPanel").innerHTML.matchAll(/name="checkpointAnswer" value="([^"]+)"/g)].map(m=>m[1]);
-    const before=optionOrder(en);assert.equal(before.length,3);
-    en.check("brief",true);assert.deepEqual(optionOrder(en),before);
-    const ar=mockRun(c,store,"ar");assert.deepEqual(optionOrder(ar),before);
-  }
+test("checkpoint inputs are written in both languages and retain no answer options",()=>{
+ for(const c of Object.values(cases))for(const lang of ["en","ar"]){
+  const w=mockRun(c,new Map(),lang);const render=()=>w.element("investigationPanel").innerHTML;
+  assert.match(render(),/<textarea name="checkpointAnswer"/);assert.doesNotMatch(render(),/type="radio"/);
+  w.check("brief",true);assert.match(render(),/<textarea name="checkpointAnswer"/);
+  assert.equal(w.state().failedAttempts,1);
+ }
 });
 
 test("wrong checkpoint attempts reveal no hints or partial answers; previous verified answers remain available",()=>{
@@ -262,7 +265,7 @@ test("wrong checkpoint attempts reveal no hints or partial answers; previous ver
       assert.ok(footer.includes(escapeHtml(require("../i18n").create(lang).t("Review the case materials and try again. No answers are revealed."))));
       assert.ok(!footer.includes('class="confirmed-answer"'));
       assert.ok(!footer.includes('class="board-prompt-status"'));
-      if(q){assert.ok(!footer.includes(escapeHtml(q.hint)));assert.ok(!footer.includes(escapeHtml(q.explanation)));assert.equal([...footer.matchAll(/name="checkpointAnswer"/g)].length,3)}
+      if(q){assert.ok(!footer.includes(escapeHtml(q.hint)));assert.ok(!footer.includes(escapeHtml(q.explanation)));assert.equal([...footer.matchAll(/name="checkpointAnswer"/g)].length,1)}
     };
     assert.deepEqual(history(),[]);
     w.check("brief",true);noReveal("brief");w.check("brief");
@@ -291,10 +294,10 @@ test("wrong checkpoint attempts reveal no hints or partial answers; previous ver
     for(let i=0;i<c.timeline.length;i++){let j=w.state().timeline.indexOf(c.timeline[i].id);while(j>i){w.click("move",{index:String(j),delta:"-1"});j--}}
     w.check("timeline");w.nav("board");assert.deepEqual(history(),["timeline","suspects","evidence","brief"]);
     assert.ok(html().includes(require("../i18n").create(lang).t("Verified chronological order")));
-    w.element("linkA").value=c.links[0].a;w.element("linkB").value=c.links[0].b;w.submit("boardForm");
+    w.element("linkA").value=c.evidence.find(e=>e.id===c.links[0].a).code;w.element("linkB").value=c.evidence.find(e=>e.id===c.links[0].b).code;w.submit("boardForm");
     w.check("board");noReveal("board");assert.ok(!html().includes("board-prompt-status"));
     assert.ok(!html().includes(require("../i18n").create(lang).t("Verified evidence connections")));assert.ok(!history().includes("board"));
-    for(const l of c.links.slice(1)){w.element("linkA").value=l.a;w.element("linkB").value=l.b;w.submit("boardForm")}
+    for(const l of c.links.slice(1)){w.element("linkA").value=c.evidence.find(e=>e.id===l.a).code;w.element("linkB").value=c.evidence.find(e=>e.id===l.b).code;w.submit("boardForm")}
     w.check("board");w.nav("accuse");assert.deepEqual(history(),["board","timeline","suspects","evidence","brief"]);
     assert.ok(html().includes(require("../i18n").create(lang).t("Verified evidence connections")));
     const d=lang==="ar"?require("../cases/ar").localize(c):c;
@@ -320,3 +323,4 @@ test("wrong checkpoint attempts reveal no hints or partial answers; previous ver
    }
    assert.equal(count,11);
  });
+

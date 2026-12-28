@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  const cases=window.BlackvaultCases, core=window.BlackvaultCore, i18n=window.BlackvaultI18n, tr=i18n.t, checkpoints=window.BlackvaultCheckpoints, lab=window.BlackvaultForensics;
+  const cases=window.BlackvaultCases, core=window.BlackvaultCore, i18n=window.BlackvaultI18n, tr=i18n.t, checkpoints=window.BlackvaultCheckpoints, lab=window.BlackvaultForensics, written=window.BlackvaultWritten;
   const requested=new URLSearchParams(location.search).get("case")||"missing-negative";
   if(!Object.hasOwn(cases,requested)){location.replace(i18n.url("index.html#cases"));return;}
   const data=i18n.localizeCase(cases[requested]), key="blackvault:"+data.number+":v1";
@@ -48,15 +48,10 @@
     });
     const views={brief,evidence,suspects,timeline,board,accuse};
     panel.innerHTML=checkpointHistory(historyOpen,openReviews)+views[current]()+checkpointPanel();
+    if(current==="accuse"&&!state.result)panel.querySelectorAll("#accusationForm [name]").forEach(el=>{el.value=state.reportDraft[el.name]||""});
     if(focus){panel.focus({preventScroll:true});if(innerWidth<=650)panel.scrollIntoView({block:"start",behavior:"instant"});else window.scrollTo(0,0)}
     if(current==="evidence"&&activeEvidence)setupCamera();
     save();
-  }
-  function quizOrder(stage){
-    const groups=["brief","evidence","suspects"].map(key=>{
-      const q=checkpoints.question(data.id,key,i18n.lang);return {key,values:q.options.map((_,i)=>String(i)),correct:String(q.correct)};
-    });
-    return core.choiceOrders(groups,state.choiceSeed)[stage];
   }
   function checkpointPanel(){
     if(state.result||current==="accuse"||(current==="evidence"&&activeEvidence)||(current==="suspects"&&activeSuspect))return "";
@@ -68,7 +63,7 @@
       const answer=q?'<p class="confirmed-answer"><strong>'+esc(tr("Correct answer:"))+'</strong> '+esc(q.options[q.correct])+'</p><p>'+esc(q.explanation)+'</p>':'<p>'+esc(tr(current==="timeline"?"All events are in the correct chronological order.":"All four required evidence connections are correct."))+'</p>';
       return '<section class="checkpoint checkpoint-passed" id="checkpointPanel" tabindex="-1">'+header+'<h2>✓ '+esc(tr("Checkpoint verified"))+'</h2>'+answer+button(nextLabel,"navigate",'data-target="'+next+'"',"button button-gold")+'</section>';
     }
-    let html='<section class="checkpoint" id="checkpointPanel" tabindex="-1">'+header+'<h2>'+esc(tr("Check your deduction"))+'</h2><p>'+esc(tr("Verify this step before moving on. You can retry without losing points."))+'</p>';
+    let html='<section class="checkpoint" id="checkpointPanel" tabindex="-1">'+header+'<h2>'+esc(tr("Check your deduction"))+'</h2><p>'+esc(tr("Verify this step before moving on. Incorrect attempts reduce your accuracy score."))+'</p>';
     if(!ready){
       const requirement=current==="evidence"?tr("Inspect every clue to unlock the question. ({n}/{total})",{n:state.discovered.length,total:data.evidence.length}):tr("Ask every suspect question to unlock the checkpoint. ({n}/{total})",{n:state.interviews.length,total:data.suspects.reduce((n,s)=>n+s.questions.length,0)});
       return html+'<p class="checkpoint-wait">'+esc(requirement)+'</p></section>';
@@ -78,7 +73,7 @@
     }
     html+='<form id="checkpointForm" class="checkpoint-form">';
     if(q){
-      html+='<fieldset><legend>'+esc(q.question)+'</legend>'+choices("checkpointAnswer",quizOrder(current).map(id=>[id,q.options[Number(id)]]))+'</fieldset>';
+      html+='<fieldset><legend>'+esc(q.question)+'</legend>'+typed("checkpointAnswer","Write your deduction",true)+'</fieldset>';
     }else html+='<p>'+esc(tr(current==="timeline"?"When every event is in order, check your timeline.":"Match all four facts above, then check your connections. Only those four pairs are required."))+'</p>';
     return html+'<div class="checkpoint-actions"><button class="button button-gold" type="submit">'+esc(tr(q?"Check my answer":current==="timeline"?"Check timeline":"Check connections"))+'</button>'+(current!=="brief"?button("Review previous answers","review-history"):"")+'</div></form></section>';
   }
@@ -102,11 +97,6 @@
     if(state.result)return "";
     const prompts=checkpoints.prompts(data.id,i18n.lang);
     return '<section class="board-prompts"><h2>'+esc(tr("Four connections to find"))+'</h2><p>'+esc(tr("For each fact, connect the two records that establish it."))+'</p><ol>'+prompts.map(prompt=>'<li>'+esc(prompt)+'</li>').join("")+'</ol></section>';
-  }
-  function finalChoices(name,vals){
-    const groups=[{key:"suspect",values:data.suspects.map(s=>s.id),correct:data.solution.suspect},{key:"motive",values:data.answers.motive.map(a=>a[0]),correct:data.solution.motive},{key:"method",values:data.answers.method.map(a=>a[0]),correct:data.solution.method}];
-    const orders=core.choiceOrders(groups,state.choiceSeed);
-    return choices(name,orders[name].map(id=>vals.find(a=>a[0]===id)));
   }
   function brief(){return heading(tr("CASE BRIEF / BV-{n}",{n:data.number}),data.title,data.category+" • "+tr("Solo investigation")+" • "+data.difficulty+" • "+data.duration,state.result?"CASE CLOSED":"ACTIVE FILE")+
     '<div class="brief-visual" data-art="'+esc(data.art)+'" role="img" aria-label="'+esc(data.location)+'"><div><span>'+esc(tr("CASE LOCATION"))+'</span><strong>'+esc(data.location)+'</strong></div></div>'+
@@ -143,7 +133,7 @@
     const instruction=tr(group.kind==="finger"?"Tap any image to examine it at full size. Compare the ridge flow and interruptions to the reference cards.":"Tap any image to examine it at full size. Compare the tread shapes and spacing with the reference cards.");
     const imageButton=(src,label)=>'<button type="button" class="lab-scan" data-action="lab-zoom" data-src="'+esc(src)+'" data-label="'+esc(label)+'" aria-label="'+esc(tr("Open enlarged image")+": "+label)+'"><img src="'+esc(src)+'" alt="'+esc(label)+'" width="320" height="400" loading="lazy"><span>'+esc(label)+' <b aria-hidden="true">⤢</b></span></button>';
     return '<section class="lab-panel"><div class="lab-header"><div><div class="eyebrow">'+esc(kind)+'</div><h3>'+esc(tr("Forensic laboratory"))+'</h3></div><span class="lab-badge">'+esc(tr("Fictional laboratory sample"))+'</span></div><p>'+esc(group.site)+'</p><p class="lab-instruction">'+esc(instruction)+'</p><div class="lab-comparison"><div class="lab-trace">'+imageButton(lab.image(group.kind,group.correct,true),tr("Questioned trace"))+'</div><div class="lab-references">'+order.map((ref,i)=>imageButton(lab.image(group.kind,ref),tr("Reference {n}",{n:String(i+1).padStart(2,"0")}))).join("")+'</div></div>'+
-      (done?'<div class="lab-result" role="status"><strong>✓ '+esc(tr("Comparison verified"))+'</strong><p>'+esc(tr("Consistent with {reference}: {identity}.",{reference:String(correctNumber).padStart(2,"0"),identity:group.identity}))+'</p><p>'+esc(tr("A compatible pattern does not prove who left it, when it was deposited, or who committed the crime."))+'</p></div>':state.result?'<p class="muted">'+esc(tr("Use the original case records alongside this fictional lab exercise."))+'</p>':'<form id="labForm"><fieldset><legend>'+esc(tr("Which reference is consistent with the trace?"))+'</legend><div class="lab-choices">'+choices("labAnswer",order.map((ref,i)=>[ref,tr("Reference {n}",{n:String(i+1).padStart(2,"0")})]))+'</div></fieldset>'+(labFeedback[e.id]?'<p class="lab-failure" role="status">'+esc(tr("Comparison not verified. Examine the images again."))+'</p>':'')+'<button type="submit" class="button button-gold">'+esc(tr("Verify comparison"))+'</button></form>')+'</section>';
+      (done?'<div class="lab-result" role="status"><strong>✓ '+esc(tr("Comparison verified"))+'</strong><p>'+esc(tr("Consistent with {reference}: {identity}.",{reference:String(correctNumber).padStart(2,"0"),identity:group.identity}))+'</p><p>'+esc(tr("A compatible pattern does not prove who left it, when it was deposited, or who committed the crime."))+'</p></div>':state.result?'<p class="muted">'+esc(tr("Use the original case records alongside this fictional lab exercise."))+'</p>':'<form id="labForm"><fieldset><legend>'+esc(tr("Which reference is consistent with the trace?"))+'</legend><div class="lab-choices">'+typed("labAnswer","Enter the matching reference number")+'</div></fieldset>'+(labFeedback[e.id]?'<p class="lab-failure" role="status">'+esc(tr("Comparison not verified. Examine the images again."))+'</p>':'')+'<button type="submit" class="button button-gold">'+esc(tr("Verify comparison"))+'</button></form>')+'</section>';
   }
   function evidence(){
     const types=["All",...new Set(data.evidence.map(e=>e.type))];
@@ -168,14 +158,14 @@
   }
   function timeline(){return heading("CHRONOLOGY","Reconstruct the sequence","Use ↑ and ↓ to arrange events from earliest to latest. Inspect evidence to reveal missing times.")+'<ol class="timeline-list">'+state.timeline.map((id,i)=>{const t=item(id),seen=state.discovered.includes(t.evidence);return '<li class="timeline-item"><span class="timeline-number">'+String(i+1).padStart(2,"0")+'</span><div><strong>'+esc(t.label)+'</strong><small>'+ (seen?esc(t.time):esc(tr("TIME UNKNOWN — INSPECT {code}",{code:ev(t.evidence).code})))+'</small></div><div class="timeline-buttons">'+button("↑","move",'data-index="'+i+'" data-delta="-1" aria-label="'+esc(tr("Move {event} earlier",{event:t.label}))+'" '+(!i||state.result?"disabled":""),"")+button("↓","move",'data-index="'+i+'" data-delta="1" aria-label="'+esc(tr("Move {event} later",{event:t.label}))+'" '+(i===state.timeline.length-1||state.result?"disabled":""),"")+'</div></li>'}).join("")+'</ol><p class="muted">'+esc(tr("Your sequence is saved automatically. It will be assessed when you close the case."))+'</p>'}
   function board(){
-    const options=state.discovered.map(id=>'<option value="'+id+'">'+esc(ev(id).code+" — "+ev(id).title)+'</option>').join("");
+    
     return heading("DEDUCTION BOARD","Connect the evidence","Choose two inspected clues that support the same fact, then connect them.",tr("{n} CONNECTIONS",{n:state.connections.length}))+boardPromptList()+
-    (state.discovered.length<2?'<div class="empty-info">'+esc(tr("Inspect at least two evidence items to create your first link."))+' '+button("Open evidence archive","navigate",'data-target="evidence"')+'</div>':state.result?"":'<form id="boardForm" class="inset-panel board-form"><h2>'+esc(tr("Create a connection"))+'</h2><div class="field"><label for="linkA">'+esc(tr("First clue"))+'</label><select id="linkA" required><option value="">'+esc(tr("Choose a clue"))+'</option>'+options+'</select></div><div class="field"><label for="linkB">'+esc(tr("Second clue"))+'</label><select id="linkB" required><option value="">'+esc(tr("Choose another clue"))+'</option>'+options+'</select></div><button class="button button-gold" type="submit">'+esc(tr("Connect clues"))+'</button></form>')+'<section style="margin-top:20px"><h2>'+esc(tr("Saved connections"))+'</h2>'+(state.connections.length?state.connections.map(pair=>{const [a,b]=pair.split("|");return '<div class="connection-item"><strong>'+esc(ev(a).code+" "+ev(a).title)+' <span class="gold"> ↔ </span> '+esc(ev(b).code+" "+ev(b).title)+'</strong>'+(state.result?"":button("Remove","unlink",'data-pair="'+pair+'"',"subtle-button"))+'</div>'}).join(""):'<p class="muted">'+esc(tr("No connections yet."))+'</p>')+'</section>'}
-  function choices(name,vals){return vals.map(([value,label])=>'<label class="choice"><input type="radio" name="'+name+'" value="'+esc(value)+'" required><span>'+esc(tr(label))+'</span></label>').join("")}
+    (state.discovered.length<2?'<div class="empty-info">'+esc(tr("Inspect at least two evidence items to create your first link."))+' '+button("Open evidence archive","navigate",'data-target="evidence"')+'</div>':state.result?"":'<form id="boardForm" class="inset-panel board-form"><h2>'+esc(tr("Create a connection"))+'</h2><div class="field"><label for="linkA">'+esc(tr("First clue"))+'</label><input id="linkA" required placeholder="E-01" autocomplete="off"></div><div class="field"><label for="linkB">'+esc(tr("Second clue"))+'</label><input id="linkB" required placeholder="E-02" autocomplete="off"></div><button class="button button-gold" type="submit">'+esc(tr("Connect clues"))+'</button></form>')+'<section style="margin-top:20px"><h2>'+esc(tr("Saved connections"))+'</h2>'+(state.connections.length?state.connections.map(pair=>{const [a,b]=pair.split("|");return '<div class="connection-item"><strong>'+esc(ev(a).code+" "+ev(a).title)+' <span class="gold"> ↔ </span> '+esc(ev(b).code+" "+ev(b).title)+'</strong>'+(state.result?"":button("Remove","unlink",'data-pair="'+pair+'"',"subtle-button"))+'</div>'}).join(""):'<p class="muted">'+esc(tr("No connections yet."))+'</p>')+'</section>'}
+  function typed(name,label,multi=false){return '<label class="written-label">'+esc(tr(label))+(multi?'<textarea name="'+name+'" required maxlength="1000" rows="3" class="written-input"></textarea>':'<input name="'+name+'" required maxlength="1000" autocomplete="off" class="written-input">')+'</label>'}
   function accuse(){
-    if(state.result){const r=state.result;const labels={theory:["Correct suspect, motive and method",60],discoveries:["Evidence collected",10],interviews:["Interviews conducted",5],timeline:["Timeline accuracy",10],deduction:["Valid evidence connections",9],proof:["Supporting exhibits",6]};
-      return heading("CASE RESOLUTION",r.solved?"Case solved":"Case closed — theory incomplete","Your conclusion has been assessed against the complete investigation.")+'<div class="result-hero"><div class="result-score">'+r.score+'<span> / 100</span></div><h2>'+ esc(tr(r.solved?"The truth has been uncovered.":"Some parts of your theory were incorrect."))+'</h2><p>'+esc(data.solution.explanation)+'</p></div><div class="inset-panel"><h2>'+esc(tr("Investigation breakdown"))+'</h2><ul class="score-list">'+Object.entries(labels).map(([k,[label,max]])=>'<li><span>'+esc(tr(label))+'</span><strong>'+r.parts[k]+' / '+max+'</strong></li>').join("")+'</ul><h2>'+esc(tr("Your theory"))+'</h2><p>'+esc(tr("Suspect:"))+' '+esc(tr(r.correct.suspect?"Correct":"Incorrect"))+' · '+esc(tr("Motive:"))+' '+esc(tr(r.correct.motive?"Correct":"Incorrect"))+' · '+esc(tr("Method:"))+' '+esc(tr(r.correct.method?"Correct":"Incorrect"))+'</p><h2>'+esc(tr("Key deductions"))+'</h2><ul>'+data.links.map(l=>'<li>'+esc(ev(l.a).code+" + "+ev(l.b).code+" — "+l.reason)+'</li>').join("")+'</ul></div><div class="brief-actions"><a class="button button-gold" href="'+esc(i18n.url("index.html#cases"))+'">'+esc(tr("RETURN TO CASE LIBRARY"))+'</a>'+button("Replay case","reset")+'</div>'}
-    return heading("FINAL REPORT","Make your accusation","Choose who did it, why, how, and three clues that prove your answer. Your score and the solution appear after you submit.")+'<form id="accusationForm" class="accusation-form"><fieldset><legend>'+esc(tr("1. Who did it?"))+'</legend>'+finalChoices("suspect",data.suspects.map(s=>[s.id,s.name+" — "+s.role]))+'</fieldset><fieldset><legend>'+esc(tr("2. Why did they do it?"))+'</legend>'+finalChoices("motive",data.answers.motive)+'</fieldset><fieldset><legend>'+esc(tr("3. How did they do it?"))+'</legend>'+finalChoices("method",data.answers.method)+'</fieldset><fieldset><legend>'+esc(tr("4. Choose exactly three supporting clues"))+'</legend>'+(state.discovered.length?state.discovered.map(id=>'<label class="choice"><input type="checkbox" name="evidence" value="'+id+'"><span>'+esc(ev(id).code+" — "+ev(id).title)+'</span></label>').join(""):'<p class="muted">'+esc(tr("Inspect evidence before submitting."))+'</p>')+'<p id="proofCount" role="status" class="muted">'+esc(tr("{n} / 3 selected",{n:0}))+'</p></fieldset><button type="submit" class="button button-gold" '+(state.discovered.length<3?"disabled":"")+'>'+esc(tr("Submit answer →"))+'</button>'+(!state.result?button("Review previous answers","review-history"):"")+'</form>';
+    if(state.result){const r=state.result;const labels=r.written?{theory:["Correct suspect, motive and method",45],timeline:["Timeline accuracy",10],deduction:["Valid evidence connections",15],proof:["Supporting exhibits",20],accuracy:["Checkpoint accuracy",10]}:{theory:["Correct suspect, motive and method",60],discoveries:["Evidence collected",10],interviews:["Interviews conducted",5],timeline:["Timeline accuracy",10],deduction:["Valid evidence connections",9],proof:["Supporting exhibits",6]};
+      return heading("CASE RESOLUTION",r.solved?"Case solved":"Case closed — theory incomplete","Your conclusion has been assessed against the complete investigation.")+'<div class="result-hero"><div class="result-score">'+r.score+'<span> / 100</span></div>'+(r.rank?'<p>'+esc(tr({master:"Master Detective",senior:"Senior Investigator",detective:"Detective",rookie:"Rookie"}[r.rank]))+'</p>':"")+'<h2>'+ esc(tr(r.solved?"The truth has been uncovered.":"Some parts of your theory were incorrect."))+'</h2><p>'+esc(data.solution.explanation)+'</p></div><div class="inset-panel"><h2>'+esc(tr("Investigation breakdown"))+'</h2><ul class="score-list">'+Object.entries(labels).map(([k,[label,max]])=>'<li><span>'+esc(tr(label))+'</span><strong>'+r.parts[k]+' / '+max+'</strong></li>').join("")+'</ul><h2>'+esc(tr("Your theory"))+'</h2><p>'+esc(tr("Suspect:"))+' '+esc(tr(r.correct.suspect?"Correct":"Incorrect"))+' · '+esc(tr("Motive:"))+' '+esc(tr(r.correct.motive?"Correct":"Incorrect"))+' · '+esc(tr("Method:"))+' '+esc(tr(r.correct.method?"Correct":"Incorrect"))+'</p><h2>'+esc(tr("Key deductions"))+'</h2><ul>'+data.links.map(l=>'<li>'+esc(ev(l.a).code+" + "+ev(l.b).code+" — "+l.reason)+'</li>').join("")+'</ul></div><div class="brief-actions"><a class="button button-gold" href="'+esc(i18n.url("index.html#cases"))+'">'+esc(tr("RETURN TO CASE LIBRARY"))+'</a>'+button("Replay case","reset")+'</div>'}
+    return heading("FINAL REPORT","Make your accusation","Write who did it, why, how, and three supporting exhibit codes. Your score and the solution appear after you submit.")+'<form id="accusationForm" class="accusation-form"><fieldset><legend>'+esc(tr("1. Who did it?"))+'</legend>'+typed("suspect","Write the suspect’s name")+'</fieldset><fieldset><legend>'+esc(tr("2. Why did they do it?"))+'</legend>'+typed("motive","Describe the motive",true)+'</fieldset><fieldset><legend>'+esc(tr("3. How did they do it?"))+'</legend>'+typed("method","Describe the method",true)+'</fieldset><fieldset><legend>'+esc(tr("4. Choose exactly three supporting clues"))+'</legend>'+typed("evidence","Write three exhibit codes separated by commas")+'</fieldset><button type="submit" class="button button-gold" '+(state.discovered.length<3?"disabled":"")+'>'+esc(tr("Submit answer →"))+'</button>'+(!state.result?button("Review previous answers","review-history"):"")+'</form>';
   }
   function confirmation(title,message,action){$("confirmTitle").textContent=tr(title);$("confirmText").textContent=tr(message);confirmAction=action;$("confirmDialog").showModal()}
   function reset(){confirmation("Restart investigation?","This will erase the current case progress and notebook.",()=>{state=core.initial(data);feedback={};labFeedback={};notes.value="";activeEvidence=null;activeSuspect=null;evidenceFilter="All";render("brief",true);toast("New investigation started")})}
@@ -217,30 +207,28 @@
     const next=[...panel.querySelectorAll("button[data-action]")].find(x=>x.dataset.action===action&&x.dataset.id===id&&x.dataset.question===question&&x.dataset.index===index&&x.dataset.delta===delta&&!x.disabled);
     if(next)next.focus({preventScroll:true});else panel.focus({preventScroll:true});
   });
-  panel.addEventListener("change",event=>{
-    if(event.target.name!=="evidence")return;
-    const checked=[...panel.querySelectorAll('input[name="evidence"]:checked')];
-    if(checked.length>3){event.target.checked=false;toast("Choose exactly three exhibits")}
-    $("proofCount").textContent=tr("{n} / 3 selected",{n:Math.min(checked.length,3)});
+  panel.addEventListener("input",event=>{
+    const el=event.target;if(el.form?.id==="accusationForm"&&["suspect","motive","method","evidence"].includes(el.name)){state.reportDraft[el.name]=el.value.slice(0,1000);save()}
   });
   panel.addEventListener("submit",event=>{
     event.preventDefault();if(state.result)return;
     const form=event.target;
     if(form.id==="labForm"){
       const group=labGroup(activeEvidence);if(!group)return;
-      const valid=lab.verify(state,data.id,activeEvidence,new FormData(form).get("labAnswer"));
+      const number=Number(String(new FormData(form).get("labAnswer")).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)));const order=lab.order(data.id,activeEvidence,state.choiceSeed,core);const valid=Number.isInteger(number)&&lab.verify(state,data.id,activeEvidence,order[number-1]);if(!valid)state.failedAttempts++;
       labFeedback[activeEvidence]=!valid;render();return;
     }
     if(form.id==="checkpointForm"){
       const q=checkpoints.question(data.id,current,i18n.lang), answer=q?new FormData(form).get("checkpointAnswer"):null;
-      const result=core.verifyCheckpoint(data,state,current,answer,q?.correct);
+      const result=core.verifyCheckpoint(data,state,current,q?(written.checkpoint(data.id,current,answer)?0:-1):null,q?0:undefined);if(result.reason==="wrong")state.failedAttempts++;
       feedback[current]=result.reason;
       if(result.reason==="incomplete"){toast("Finish this stage before checking.");return}
       if(result.reason==="locked"){toast("Verify the previous checkpoint first.");return}
       render();const check=$("checkpointPanel");check.focus({preventScroll:true});check.scrollIntoView({block:"nearest",behavior:"instant"});return;
     }
-    if(form.id==="boardForm"){const a=$("linkA").value,b=$("linkB").value;if(!a||!b||a===b){toast("Choose two different exhibits");return}const p=core.pair(a,b);if(state.connections.includes(p)){toast("Connection already recorded");return}state.connections.push(p);core.invalidateFrom(state,"board");delete feedback.board;render();toast("Connection added");return}
-    if(form.id==="accusationForm"){if(!core.canOpen(state,"accuse")){toast("Verify the previous checkpoint first.");return}const f=new FormData(form),a={suspect:f.get("suspect"),motive:f.get("motive"),method:f.get("method"),evidence:f.getAll("evidence")};if(a.evidence.length!==3){toast("Select exactly three supporting exhibits");return}confirmation("Close this investigation?","Your report will be graded and the solution revealed. To try again, restart the case.",()=>{try{state.result=core.grade(data,state,a);render("accuse",true)}catch(e){toast(e.message)}})}
+    if(form.id==="boardForm"){const idFor=code=>data.evidence.find(e=>e.code.toUpperCase()===String(code).trim().toUpperCase())?.id;const a=idFor($("linkA").value),b=idFor($("linkB").value);if(!a||!b||a===b){toast("Choose two different exhibits");return}const p=core.pair(a,b);if(state.connections.includes(p)){toast("Connection already recorded");return}state.connections.push(p);core.invalidateFrom(state,"board");delete feedback.board;render();toast("Connection added");return}
+    if(form.id==="accusationForm"){if(!core.canOpen(state,"accuse")){toast("Verify the previous checkpoint first.");return}const f=new FormData(form),a={suspect:f.get("suspect"),motive:f.get("motive"),method:f.get("method"),evidence:written.evidenceIds(data,f.get("evidence"))};if(!a.evidence||a.evidence.length!==3){toast("Select exactly three supporting exhibits");return}confirmation("Close this investigation?","Your report will be graded and the solution revealed. To try again, restart the case.",()=>{try{const correct=Object.fromEntries(["suspect","motive","method"].map(k=>[k,written.report(data,k,a[k])]));state.result=core.gradeWritten(data,state,a,correct);state.reportDraft={};render("accuse",true)}catch(e){toast(e.message)}})}
   });
   render(state.result?"accuse":core.stages[Math.min(state.checkpoints.length,core.stages.length-1)]);
 })();
+
