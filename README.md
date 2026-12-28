@@ -121,6 +121,18 @@ mobile browsers, and internet latency still need testing. There is no claim that
 the client-side game answers are tamper-resistant. Local multiplayer needs only
 Node.js 18+.
 
+### Cloudflare test-worker build troubleshooting
+
+The separate test Worker is authorized for preview testing only. Its build
+must use `development/multiplayer-v8`, not `main`. Set the root directory to
+the repository root, the build command to `node scripts/build-public.js`, and
+the deploy command to `npx wrangler deploy`. The root of this branch contains
+both `scripts/build-public.js` and `wrangler.toml`. If a build reports
+MODULE_NOT_FOUND for that script, inspect the Cloudflare build's branch and
+commit, and start a fresh build for the development branch rather than
+retrying an older commit. Keep the Worker on the free plan and leave the
+production GitHub Pages branch unchanged pending final review and approval.
+
 ### Verification
 
 - Automated Node tests: 47 passing, covering all six expert case workflows,
