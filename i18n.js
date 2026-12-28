@@ -40,6 +40,11 @@
     "Complete each checkpoint to unlock the next stage.":"تحقق من كل مرحلة لفتح المرحلة التالية.",
     "Verify each stage to unlock the next. You can revisit earlier stages anytime.":"تحقق من كل مرحلة لفتح المرحلة التالية. يمكنك العودة إلى المراحل السابقة في أي وقت.",
     "✓ Required connection":"✓ رابط مطلوب","Not one of the four required pairs":"ليس من الروابط الأربعة المطلوبة",
+    "Review the case materials and try again. No answers are revealed.":"راجع مواد القضية وحاول مرة أخرى. لن تظهر لك الإجابة الصحيحة.",
+    "Review previous checkpoint answers":"راجع إجابات المراحل السابقة","Review previous answers":"راجع الإجابات السابقة","Return to current checkpoint":"العودة إلى المرحلة الحالية",
+    "Only checkpoints you have verified are shown here. Use them to help with the current stage.":"تظهر هنا فقط المراحل التي تحققت منها بنجاح. استعِن بها في المرحلة الحالية.",
+    "Checkpoint {n} — {stage}":"المرحلة {n} — {stage}","Verified":"تم التحقق",
+    "Verified chronological order":"التسلسل الزمني الصحيح","Verified evidence connections":"الروابط الصحيحة بين الأدلة",
     "All cases":"كل القضايا","Briefing":"الملخص","Evidence":"الأدلة","Suspects":"المشتبه بهم","Timeline":"التسلسل الزمني","Submit answer":"قدّم إجابتك","Notebook":"دفتر الملاحظات","Language":"اللغة"
   };
   function create(lang){
@@ -58,7 +63,7 @@
     try{w.localStorage.setItem("blackvault:language",api.lang)}catch{}
     const d=w.document;
     d.documentElement.lang=api.lang;d.documentElement.dir=api.isArabic?"rtl":"ltr";
-    api.url=(href,lang=api.lang)=>{const u=new URL(href,w.location.href);u.searchParams.set("lang",lang);u.searchParams.set("build","5");return u.href;};
+    api.url=(href,lang=api.lang)=>{const u=new URL(href,w.location.href);u.searchParams.set("lang",lang);u.searchParams.set("build","6");return u.href;};
     api.localizeCase=c=>api.isArabic?w.BlackvaultArabic.localize(c):c;
     if(api.isArabic){
       d.querySelectorAll("[data-ar]").forEach(el=>el.textContent=el.dataset.ar);

@@ -234,3 +234,50 @@ test("visible checkpoint choices retain their shuffled order after a wrong attem
     const ar=mockRun(c,store,"ar");assert.deepEqual(optionOrder(ar),before);
   }
 });
+
+test("wrong checkpoint attempts reveal no hints or partial answers; previous verified answers remain available",()=>{
+  const questions=["brief","evidence","suspects"];
+  const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  for(const c of Object.values(cases))for(const lang of ["en","ar"]){
+    const w=mockRun(c,new Map(),lang),html=()=>w.element("investigationPanel").innerHTML;
+    const history=()=>[...html().matchAll(/data-history-stage="([^"]+)"/g)].map(m=>m[1]);
+    const noReveal=stage=>{
+      const q=checkpoints.question(c.id,stage,lang);
+      const footer=html().split('<section class="checkpoint" id="checkpointPanel"')[1];
+      assert.ok(footer);
+      assert.ok(footer.includes('class="checkpoint-feedback"'));
+      assert.ok(footer.includes(escapeHtml(require("../i18n").create(lang).t("Review the case materials and try again. No answers are revealed."))));
+      assert.ok(!footer.includes('class="confirmed-answer"'));
+      assert.ok(!footer.includes('class="board-prompt-status"'));
+      if(q){assert.ok(!footer.includes(escapeHtml(q.hint)));assert.ok(!footer.includes(escapeHtml(q.explanation)));assert.equal([...footer.matchAll(/name="checkpointAnswer"/g)].length,3)}
+    };
+    assert.deepEqual(history(),[]);
+    w.check("brief",true);noReveal("brief");w.check("brief");
+    w.nav("evidence");assert.deepEqual(history(),["brief"]);
+    assert.ok(html().includes(escapeHtml(checkpoints.question(c.id,"brief",lang).explanation)));
+    for(const e of c.evidence){
+      w.click("inspect",{id:e.id});if(e.frames)for(let i=1;i<e.frames.length;i++)w.click("frame",{delta:"1"});
+      w.click("collect",{id:e.id});w.click("close-evidence");
+    }
+    w.check("evidence",true);noReveal("evidence");assert.deepEqual(history(),["brief"]);w.check("evidence");
+    w.nav("suspects");assert.deepEqual(history(),["evidence","brief"]);
+    for(const s of c.suspects){w.click("suspect",{id:s.id});s.questions.forEach((_,i)=>w.click("ask",{id:s.id,question:String(i)}));w.click("close-suspect")}
+    w.check("suspects",true);noReveal("suspects");assert.deepEqual(history(),["evidence","brief"]);w.check("suspects");
+    w.nav("timeline");w.check("timeline");noReveal("timeline");assert.deepEqual(history(),["suspects","evidence","brief"]);
+    assert.ok(!html().includes(require("../i18n").create(lang).t("Verified chronological order")));
+    for(let i=0;i<c.timeline.length;i++){let j=w.state().timeline.indexOf(c.timeline[i].id);while(j>i){w.click("move",{index:String(j),delta:"-1"});j--}}
+    w.check("timeline");w.nav("board");assert.deepEqual(history(),["timeline","suspects","evidence","brief"]);
+    assert.ok(html().includes(require("../i18n").create(lang).t("Verified chronological order")));
+    w.element("linkA").value=c.links[0].a;w.element("linkB").value=c.links[0].b;w.submit("boardForm");
+    w.check("board");noReveal("board");assert.ok(!html().includes("board-prompt-status"));
+    assert.ok(!html().includes(require("../i18n").create(lang).t("Verified evidence connections")));assert.ok(!history().includes("board"));
+    for(const l of c.links.slice(1)){w.element("linkA").value=l.a;w.element("linkB").value=l.b;w.submit("boardForm")}
+    w.check("board");w.nav("accuse");assert.deepEqual(history(),["board","timeline","suspects","evidence","brief"]);
+    assert.ok(html().includes(require("../i18n").create(lang).t("Verified evidence connections")));
+    const d=lang==="ar"?require("../cases/ar").localize(c):c;
+    for(const l of d.links)assert.ok(html().includes(escapeHtml(l.reason)));
+    assert.ok(!html().includes(escapeHtml(d.solution.explanation)));
+    w.nav("evidence");assert.deepEqual(history(),["brief"]);
+    w.nav("brief");assert.deepEqual(history(),[]);
+  }
+});

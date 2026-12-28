@@ -49,7 +49,7 @@ node --test tests/*.test.js
 
 ## Guided checkpoints
 
-Five checkpoints must be verified before submitting the final report: briefing comprehension, evidence interpretation, interview interpretation, exact chronology, and four prompted evidence connections. Wrong attempts give feedback without scoring penalties; later stages stay locked until verified. Changing a verified timeline or board requires checking it again. Existing progress is retained, but previously unfinished cases now need to pass the new checkpoints. Completed cases remain reviewable.
+Five checkpoints must be verified before submitting the final report: briefing comprehension, evidence interpretation, interview interpretation, exact chronology, and four prompted evidence connections. Wrong attempts receive a generic retry message with no hints, correct-option reveal, eliminated choices or partial-match indicators; later stages stay locked until verified. A collapsible review panel in each subsequent stage shows only earlier verified checkpoint answers, including the confirmed timeline and evidence connections. Changing a verified timeline or board requires checking it again. Existing progress is retained, but previously unfinished cases now need to pass the new checkpoints. Completed cases remain reviewable.
 
 Answer choices are independently shuffled using a seed saved with each attempt and have non-identical correct positions across checkpoint questions and final report questions. This preserves order when changing language or refreshing; restarting gets a new seed.
 

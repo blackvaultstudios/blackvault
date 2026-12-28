@@ -169,3 +169,38 @@ html[dir="rtl"] .checkpoint p,html[dir="rtl"] .checkpoint-form legend,html[dir="
   .checkpoint-form legend{font-size:17px}
   .board-prompts{padding:15px}
 }
+
+/* Prior verified answers are a compact, optional reference—not a spoiler panel. */
+.checkpoint-history{margin:0 0 20px;border:1px solid #6a5838;border-radius:6px;background:#1c1912;overflow:hidden}
+.checkpoint-history>summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:12px 16px;cursor:pointer;color:var(--gold2);font:700 15px/1.5 var(--sans);list-style:none}
+.checkpoint-history>summary::-webkit-details-marker,.history-entry>summary::-webkit-details-marker{display:none}
+.checkpoint-history>summary::after,.history-entry>summary::after{content:"+";color:var(--gold);font-size:19px;font-weight:700;margin-inline-start:6px}
+.checkpoint-history[open]>summary::after,.history-entry[open]>summary::after{content:"−"}
+.checkpoint-history>summary:focus-visible,.history-entry>summary:focus-visible{outline:2px solid var(--gold2);outline-offset:-3px}
+.history-title{flex:1;min-width:0}
+.history-count{font-size:13px;color:#e5c88e;min-width:24px;height:24px;display:grid;place-items:center;border:1px solid #665339;border-radius:4px}
+.history-body{padding:0 14px 14px;border-top:1px solid #514633}
+.history-body>p{font-size:14px;color:#cfc6b5;line-height:1.65;margin:12px 0}
+.history-entry{background:#171811;border:1px solid #44533a;border-radius:5px;margin:8px 0;overflow:hidden}
+.history-entry>summary{display:flex;align-items:center;gap:10px;min-height:46px;padding:10px 13px;color:#e2e9db;cursor:pointer;font:700 14px/1.5 var(--sans);list-style:none}
+.history-entry>summary>span:first-child{flex:1;min-width:0}
+.history-verified{color:#c8e4b2;font-size:12px;white-space:nowrap}
+.history-content{padding:4px 14px 15px;border-top:1px solid #394531;font-size:15px;line-height:1.65;color:#ddd8cb}
+.history-content p{margin:9px 0}
+.history-question{font-weight:700;color:#f2eee6}
+.history-answer{padding:11px;border-inline-start:3px solid #a2bf88;background:#202b1b;color:#d7ebc8}
+.history-list{padding-inline-start:22px;margin:8px 0 0}
+.history-list li{padding:6px 0}
+.history-list li span{display:block;color:#c9c4b7;font-size:14px}
+.history-time{display:inline-block;color:var(--gold2);font-weight:700;margin-inline-end:5px}
+html[dir="rtl"] .history-content,html[dir="rtl"] .history-entry>summary,html[dir="rtl"] .history-body>p{line-height:1.9}
+@media(max-width:650px){
+  .checkpoint-history>summary{padding:11px 12px;font-size:14px}
+  .history-body{padding:0 10px 10px}
+  .history-entry>summary{padding:10px;font-size:13px}
+  .history-content{padding:4px 10px 12px}
+}
+.checkpoint-history{scroll-margin:16px}
+.checkpoint-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.history-body>.button{margin-top:8px}
+@media(max-width:650px){.checkpoint-actions{flex-direction:column;align-items:stretch}.checkpoint-actions .button{width:100%}.history-body>.button{width:100%}}
