@@ -4,23 +4,23 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090909">
 <title>BLACKVAULT Investigation</title>
-<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="investigation.css">
-<script defer src="cases/missing-negative.js"></script><script defer src="cases/collection.js"></script><script defer src="investigation-core.js"></script><script defer src="investigation.js"></script>
+<link rel="stylesheet" href="styles.css?v=2"><link rel="stylesheet" href="investigation.css?v=2">
+<script defer src="cases/missing-negative.js"></script><script defer src="cases/collection.js"></script><script defer src="investigation-core.js"></script><script defer src="investigation.js?v=2"></script>
 </head>
 <body class="investigation-body">
 <header class="investigation-header">
   <a href="index.html" class="brand" aria-label="Return to BLACKVAULT"><span class="brand-mark">B</span><span>BLACK<span class="gold">VAULT</span><small>STUDIOS</small></span></a>
   <div class="case-header-label"><span id="caseHeaderNumber">RESTRICTED ACCESS</span><strong id="caseHeaderTitle">INVESTIGATION</strong></div>
-  <a class="button button-quiet" href="index.html#cases">← EXIT CASE</a>
+  <a class="button button-quiet" href="index.html#cases">← All cases</a>
 </header>
 <div class="workspace">
   <aside class="workspace-sidebar" aria-label="Investigation sections">
     <div class="workspace-status"><span class="live-dot"></span> <span id="caseStatus">INVESTIGATION OPEN</span><h2 id="sidebarCaseNumber">Case file</h2><p id="sidebarLocation"></p><div class="progress-track"><div id="progressFill"></div></div><small id="progressText">0 evidence inspected</small></div>
-    <nav id="workspaceNav"><button data-view="brief" class="selected">▤ <span>Briefing</span></button><button data-view="evidence">▣ <span>Evidence archive</span></button><button data-view="suspects">◉ <span>Interrogation</span></button><button data-view="timeline">◷ <span>Timeline</span></button><button data-view="board">⌘ <span>Deduction board</span></button><button data-view="accuse">◆ <span>Final accusation</span></button></nav>
+    <nav id="workspaceNav"><button data-view="brief" class="selected">▤ <span>Briefing</span></button><button data-view="evidence">▣ <span>Evidence</span></button><button data-view="suspects">◉ <span>Suspects</span></button><button data-view="timeline">◷ <span>Timeline</span></button><button data-view="board">⌘ <span>Connect clues</span></button><button data-view="accuse">◆ <span>Submit answer</span></button></nav>
     <div class="sidebar-bottom"><p id="saveStatus" role="status">Progress saved on this device</p><button id="resetCase" class="subtle-button">Restart case</button></div>
   </aside>
   <main id="investigationPanel" class="workspace-main" tabindex="-1"></main>
-  <aside class="field-notes"><div class="eyebrow">PRIVATE FIELD NOTES</div><h2>Detective notebook</h2><label for="notes">Record contradictions, theories and questions.</label><textarea id="notes" maxlength="4000" placeholder="What doesn't add up?"></textarea><small id="noteCount"></small><div class="notes-tip"><strong>Investigation tip</strong><p>One document may identify an action, but another can establish who did it. Compare independent sources before making a deduction.</p></div></aside>
+  <aside class="field-notes"><div class="eyebrow">YOUR NOTES</div><h2>Notebook</h2><label for="notes">Write down anything suspicious. Your notes save automatically.</label><textarea id="notes" maxlength="4000" placeholder="What doesn't add up?"></textarea><small id="noteCount"></small><div class="notes-tip"><strong>Investigation tip</strong><p>One document may identify an action, but another can establish who did it. Compare independent sources before making a deduction.</p></div></aside>
 </div>
 <dialog id="confirmDialog" class="confirm-dialog"><h2 id="confirmTitle">Confirm action</h2><p id="confirmText"></p><div class="dialog-actions"><button class="button button-quiet" id="cancelConfirm">Cancel</button><button class="button button-gold" id="acceptConfirm">Confirm</button></div></dialog>
 <div class="toast" id="toast" role="status"></div>

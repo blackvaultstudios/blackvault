@@ -9,18 +9,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
   <script defer src="cases/missing-negative.js"></script>
   <script defer src="cases/collection.js"></script>
   <script defer src="investigation-core.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=2"></script>
 </head>
 <body>
   <div class="grain"></div>
   <header class="topbar">
     <a class="brand" href="#" aria-label="BLACKVAULT home"><span class="brand-mark">B</span><span>BLACK<span class="gold">VAULT</span><small>STUDIOS</small></span></a>
-    <nav id="nav"><a href="#cases">CASE FILES</a><a href="#how">HOW TO PLAY</a><a href="#about">THE ARCHIVE</a></nav>
-    <a class="top-cta" href="#cases">ENTER THE VAULT <span>↗</span></a>
+    <nav id="nav"><a href="#cases">Cases</a><a href="#how">How to play</a><a href="#about">About</a></nav>
+    <a class="top-cta" href="#cases">Choose a case <span>↗</span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-controls="nav" aria-expanded="false">☰</button>
   </header>
 
@@ -28,11 +28,11 @@
     <section class="hero">
       <div class="hero-lines"></div>
       <div class="hero-copy">
-        <div class="eyebrow"><span class="live-dot"></span> CLASSIFIED INVESTIGATION NETWORK <span class="eyebrow-line"></span> EST. 2026</div>
+        <div class="eyebrow"><span class="live-dot"></span> FICTIONAL DETECTIVE GAME</div>
         <h1>EVERY SECRET<br>HAS A <em>STORY.</em></h1>
-        <p class="hero-sub">The truth is buried in the details. Read the evidence, question the suspects, and decide what really happened.</p>
-        <div class="hero-actions"><a class="button button-gold" href="#cases">BROWSE CASE FILES <span>↗</span></a><a class="button button-quiet" href="#how">HOW IT WORKS <span>↓</span></a></div>
-        <div class="hero-meta"><span><b>06</b> PLAYABLE CASES</span><i></i><span><b>01</b> DETECTIVE</span><i></i><span><b>100%</b> YOUR DEDUCTION</span></div>
+        <p class="hero-sub">You are the detective. Pick a mystery, inspect the clues, interview suspects and discover who is responsible.</p>
+        <div class="hero-actions"><a class="button button-gold" href="#cases">Choose a case <span>↓</span></a><a class="button button-quiet" href="#how">How to play <span>↓</span></a></div>
+        <p class="hero-meta">6 solo mysteries · Free to play · No account needed</p>
       </div>
       <div class="hero-visual" aria-label="Detective investigation desk illustration">
         <div class="visual-frame">
@@ -47,31 +47,30 @@
         </div>
         <div class="floating-tag tag-top">EVIDENCE LOG <b>● LIVE</b></div><div class="floating-tag tag-bottom">TRUTH IS IN THE DETAILS.</div>
       </div>
-      <div class="hero-index">BV — 001 / THE BEGINNING</div>
+      
     </section>
 
-    <section class="ticker"><div>INVESTIGATE <b>✳</b> CONNECT <b>✳</b> UNCOVER <b>✳</b> QUESTION EVERYTHING <b>✳</b> INVESTIGATE <b>✳</b> CONNECT <b>✳</b> UNCOVER <b>✳</b></div></section>
+    
 
     <section class="section cases-section" id="cases">
-      <div class="section-head"><div><div class="eyebrow">THE ACTIVE ARCHIVE / 001—006</div><h2>CHOOSE YOUR <em>CASE.</em></h2></div><p>Every file hides a different truth.<br>Investigate every mystery alone.<br>Multiplayer investigations are coming later.</p></div>
-      <div class="filter-row"><div class="filters"><button class="filter active" data-filter="all" aria-pressed="true">ALL FILES <span>06</span></button><button class="filter" data-filter="theft" aria-pressed="false">THEFT</button><button class="filter" data-filter="homicide" aria-pressed="false">HOMICIDE</button><button class="filter" data-filter="kidnapping" aria-pressed="false">KIDNAPPING</button><button class="filter" data-filter="fraud" aria-pressed="false">FRAUD</button><button class="filter" data-filter="disappearance" aria-pressed="false">DISAPPEARANCE</button></div><span class="sort-label"><b>6 SOLO CASES</b> / MULTIPLAYER COMING LATER</span></div>
+      <div class="section-head"><div><div class="eyebrow">CASE LIBRARY</div><h2>Choose your <em>case.</em></h2></div><p>New detective? Start with The Missing Negative.<br>All six cases are playable solo.</p></div>
+      <div class="filter-row"><div class="filters"><button class="filter active" data-filter="all" aria-pressed="true">All cases <span>6</span></button><button class="filter" data-filter="theft" aria-pressed="false">Theft</button><button class="filter" data-filter="homicide" aria-pressed="false">Murder</button><button class="filter" data-filter="kidnapping" aria-pressed="false">Kidnapping</button><button class="filter" data-filter="fraud" aria-pressed="false">Fraud</button><button class="filter" data-filter="disappearance" aria-pressed="false">Disappearance</button></div></div>
       <div class="case-grid" id="caseGrid">
-        <article class="case-card" data-mode="solo" data-category="kidnapping" data-case="last-train"><div class="case-image train"><span class="case-number">CASE 001</span><span class="difficulty">●●●○○</span><div class="scene-word">THE<br>LAST<br>TRAIN</div><span class="scene-caption">PLATFORM 09 // 23:17</span></div><div class="case-info"><div class="case-type">KIDNAPPING · SOLO <span>30–45 MIN</span></div><h3>The Last Train</h3><p>A journalist vanishes during the last train of the night. Reconstruct the missed handover.</p><div class="case-bottom"><span class="case-progress">1 PLAYER</span><button class="open-case">PLAY CASE ↗</button></div></div></article>
-        <article class="case-card" data-mode="solo" data-category="homicide" data-case="silent-room"><div class="case-image room"><span class="case-number">CASE 002</span><span class="difficulty">●●●●○</span><div class="scene-word">THE<br>SILENT<br>ROOM</div><span class="scene-caption">PRIVATE RESIDENCE // 08:06</span></div><div class="case-info"><div class="case-type">HOMICIDE · SOLO <span>30–45 MIN</span></div><h3>The Silent Room</h3><p>A historian is found dead in a locked study. The first explanation cannot be right.</p><div class="case-bottom"><span class="case-progress">1 PLAYER</span><button class="open-case">PLAY CASE ↗</button></div></div></article>
-        <article class="case-card" data-mode="solo" data-category="theft" data-case="blackout"><div class="case-image blackout"><span class="case-number">CASE 003</span><span class="difficulty">●●●●●</span><div class="scene-word">BLACK<br>OUT</div><span class="scene-caption">CITY GRID // POWER FAILURE</span></div><div class="case-info"><div class="case-type">ARCHIVE THEFT · SOLO <span>35–50 MIN</span></div><h3>Blackout Protocol</h3><p>A unique land-title register disappears during a district-wide outage.</p><div class="case-bottom"><span class="case-progress">1 PLAYER</span><button class="open-case">PLAY CASE ↗</button></div></div></article>
-        <article class="case-card" data-mode="solo" data-category="theft" data-case="missing-negative"><div class="case-image negative"><span class="case-number">CASE 004</span><span class="difficulty">●●○○○</span><div class="scene-word">THE<br>MISSING<br>NEGATIVE</div><span class="scene-caption">DARKROOM // EVIDENCE 04</span></div><div class="case-info"><div class="case-type">ARTIFACT THEFT · SOLO <span>20–30 MIN</span></div><h3>The Missing Negative</h3><p>A photograph was altered. The missing original could expose a secret.</p><div class="case-bottom"><span class="case-progress">1 PLAYER</span><button class="open-case">PLAY CASE ↗</button></div></div></article>
-        <article class="case-card" data-mode="solo" data-category="fraud" data-case="red-ledger"><div class="case-image ledger"><span class="case-number">CASE 005</span><span class="difficulty">●●●○○</span><div class="scene-word">THE RED<br>LEDGER</div><span class="scene-caption">FINANCIAL DISTRICT // 14:22</span></div><div class="case-info"><div class="case-type">FINANCIAL FRAUD · SOLO <span>25–40 MIN</span></div><h3>The Red Ledger</h3><p>A red ledger exposes conflicting charity payment records and a suspicious recipient.</p><div class="case-bottom"><span class="case-progress">1 PLAYER</span><button class="open-case">PLAY CASE ↗</button></div></div></article>
-        <article class="case-card" data-mode="solo" data-category="disappearance" data-case="room-17"><div class="case-image hotel"><span class="case-number">CASE 006</span><span class="difficulty">●●●●○</span><div class="scene-word">ROOM<br>17</div><span class="scene-caption">HOTEL NORTH // FLOOR 03</span></div><div class="case-info"><div class="case-type">DISAPPEARANCE · SOLO <span>30–45 MIN</span></div><h3>Room 17</h3><p>A guest is reported missing but her room is still occupied. What went wrong?</p><div class="case-bottom"><span class="case-progress">1 PLAYER</span><button class="open-case">PLAY CASE ↗</button></div></div></article>
+        <article class="case-card" data-mode="solo" data-category="theft" data-case="missing-negative"><div class="case-image negative"><span class="case-number">CASE 004</span></div><div class="case-info"><div class="case-type">Theft · Start here <span>20–30 MIN</span></div><h3>The Missing Negative</h3><p>A photograph was altered. The missing original could expose a secret.</p><div class="case-bottom"><span class="case-progress">Not started</span><button class="open-case">Play case →</button></div></div></article>
+        <article class="case-card" data-mode="solo" data-category="kidnapping" data-case="last-train"><div class="case-image train"><span class="case-number">CASE 001</span></div><div class="case-info"><div class="case-type">Kidnapping · Advanced <span>30–45 MIN</span></div><h3>The Last Train</h3><p>A journalist vanishes during the last train of the night. Reconstruct the missed handover.</p><div class="case-bottom"><span class="case-progress">Not started</span><button class="open-case">Play case →</button></div></div></article>
+        <article class="case-card" data-mode="solo" data-category="homicide" data-case="silent-room"><div class="case-image room"><span class="case-number">CASE 002</span></div><div class="case-info"><div class="case-type">Murder · Advanced <span>30–45 MIN</span></div><h3>The Silent Room</h3><p>A historian is found dead in a locked study. The first explanation cannot be right.</p><div class="case-bottom"><span class="case-progress">Not started</span><button class="open-case">Play case →</button></div></div></article>
+        <article class="case-card" data-mode="solo" data-category="theft" data-case="blackout"><div class="case-image blackout"><span class="case-number">CASE 003</span></div><div class="case-info"><div class="case-type">Theft · Expert <span>35–50 MIN</span></div><h3>Blackout Protocol</h3><p>A unique land-title register disappears during a district-wide outage.</p><div class="case-bottom"><span class="case-progress">Not started</span><button class="open-case">Play case →</button></div></div></article>
+        <article class="case-card" data-mode="solo" data-category="fraud" data-case="red-ledger"><div class="case-image ledger"><span class="case-number">CASE 005</span></div><div class="case-info"><div class="case-type">Fraud · Advanced <span>25–40 MIN</span></div><h3>The Red Ledger</h3><p>A red ledger exposes conflicting charity payment records and a suspicious recipient.</p><div class="case-bottom"><span class="case-progress">Not started</span><button class="open-case">Play case →</button></div></div></article>
+        <article class="case-card" data-mode="solo" data-category="disappearance" data-case="room-17"><div class="case-image hotel"><span class="case-number">CASE 006</span></div><div class="case-info"><div class="case-type">Disappearance · Advanced <span>30–45 MIN</span></div><h3>Room 17</h3><p>A guest is reported missing but her room is still occupied. What went wrong?</p><div class="case-bottom"><span class="case-progress">Not started</span><button class="open-case">Play case →</button></div></div></article>
       </div>
     </section>
 
-    <section class="how-section" id="how"><div class="section-head"><div><div class="eyebrow">YOUR INVESTIGATION STARTS HERE</div><h2>THINK LIKE A <em>DETECTIVE.</em></h2></div><p>No random guesses. No easy answers.<br>Build a theory that survives the evidence.</p></div><div class="steps"><div class="step"><span>01 / ACCESS</span><div class="step-icon">▤</div><h3>OPEN THE FILE</h3><p>Review the briefing, timeline, and initial case materials.</p></div><div class="step"><span>02 / INVESTIGATE</span><div class="step-icon">⌕</div><h3>FOLLOW THE CLUES</h3><p>Study evidence, compare statements, and spot contradictions.</p></div><div class="step"><span>03 / CONNECT</span><div class="step-icon">⌘</div><h3>BUILD THE THEORY</h3><p>Connect the details and challenge your assumptions.</p></div><div class="step"><span>04 / UNCOVER</span><div class="step-icon">◈</div><h3>MAKE YOUR CALL</h3><p>Submit your conclusion and see whether the facts agree.</p></div></div></section>
+    <section class="how-section" id="how"><div class="section-head"><div><div class="eyebrow">YOUR INVESTIGATION STARTS HERE</div><h2>How to <em>play.</em></h2></div><p>Follow the steps below. You can go back to earlier clues anytime.</p></div><div class="steps"><div class="step"><span>01 / ACCESS</span><div class="step-icon">▤</div><h3>Read the briefing</h3><p>Find out what happened and what you need to solve.</p></div><div class="step"><span>02 / INVESTIGATE</span><div class="step-icon">⌕</div><h3>Inspect evidence & interview</h3><p>Open each record, mark it as inspected and ask suspects questions.</p></div><div class="step"><span>03 / CONNECT</span><div class="step-icon">⌘</div><h3>Build your theory</h3><p>Put events in order and connect evidence that supports your theory.</p></div><div class="step"><span>04 / UNCOVER</span><div class="step-icon">◈</div><h3>Submit your answer</h3><p>Choose the person, motive, method and three pieces of evidence. Get your score.</p></div></div></section>
 
     <section class="archive-banner" id="about"><div class="archive-copy"><div class="eyebrow">BLACKVAULT STUDIOS / CLASSIFIED</div><h2>THE CASE IS<br>NEVER <em>CLOSED.</em></h2><p>A growing archive of fictional mysteries built for curious minds, sharp eyes, and people who never take the first answer.</p><a class="button button-gold" href="#cases">START INVESTIGATING ↗</a></div><div class="vault-seal"><div class="seal-ring"><span>BV</span><small>BLACKVAULT<br>STUDIOS</small></div></div></section>
   </main>
   <footer><a class="brand" href="#"><span class="brand-mark">B</span><span>BLACK<span class="gold">VAULT</span><small>STUDIOS</small></span></a><span>EVERY SECRET HAS A STORY.</span><span>© 2026 BLACKVAULT STUDIOS</span></footer>
 
-  <div class="modal-backdrop" id="caseModal" aria-hidden="true"><section class="case-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Close">×</button><div class="eyebrow">CLASSIFIED CASE FILE / <span id="modalNumber">001</span></div><h2 id="modalTitle">THE LAST TRAIN</h2><p id="modalDescription"></p><div class="modal-facts"><div><small>MODE</small><b id="modalMode">MULTIPLAYER</b></div><div><small>EST. TIME</small><b id="modalTime">45–60 MIN</b></div><div><small>PLAYERS</small><b id="modalPlayers">2–6</b></div></div><div class="modal-actions"><button class="button button-gold" id="startInvestigation">BEGIN INVESTIGATION ↗</button><button class="button button-quiet" id="closeFile">BACK TO ARCHIVE</button></div><p class="demo-note"></p></section></div>
   <div class="toast" id="toast" role="status"></div>
 </body>
 </html>

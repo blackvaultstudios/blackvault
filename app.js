@@ -1,21 +1,13 @@
 const cases = window.BlackvaultCases;
 const core = window.BlackvaultCore;
 function readCase(c){try{return core.normalize(c,JSON.parse(localStorage.getItem("blackvault:"+c.number+":v1")));}catch{return core.initial(c)}}
-const modal = document.getElementById("caseModal");
-const toast = document.getElementById("toast");
-let toastTimer, previousFocus;
-function showToast(message){toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2600)}
-function openCase(key){const item=cases[key];if(!item)return;previousFocus=document.activeElement;document.getElementById("modalNumber").textContent=item.number;document.getElementById("modalTitle").textContent=item.title;document.getElementById("modalDescription").textContent=item.briefing;document.getElementById("modalMode").textContent=item.category.toUpperCase()+" · SOLO";document.getElementById("modalTime").textContent=item.duration.toUpperCase();document.getElementById("modalPlayers").textContent="1";modal.dataset.case=key;modal.classList.add("show");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";const progress=readCase(item);const start=document.getElementById("startInvestigation");start.disabled=false;start.textContent=progress.result?"REVIEW CASE RESULT ↗":progress.discovered.length||progress.interviews.length||progress.notes?"RESUME INVESTIGATION ↗":"BEGIN INVESTIGATION ↗";modal.querySelector(".demo-note").textContent="PLAYABLE SOLO INVESTIGATION · "+item.difficulty.toUpperCase()+" · PROGRESS SAVED ON THIS DEVICE";document.getElementById("modalClose").focus()}
-function closeCase(){if(!modal.classList.contains("show"))return;modal.classList.remove("show");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";previousFocus?.focus()}
-document.querySelectorAll(".open-case").forEach(button=>button.addEventListener("click",()=>openCase(button.closest(".case-card").dataset.case)));
-document.getElementById("modalClose").addEventListener("click",closeCase);
-document.getElementById("closeFile").addEventListener("click",closeCase);
-modal.addEventListener("click",event=>{if(event.target===modal)closeCase()});
-document.addEventListener("keydown",event=>{if(event.key==="Escape")closeCase();if(event.key==="Tab"&&modal.classList.contains("show")){const focusable=[...modal.querySelectorAll("button:not(:disabled),a[href]")];const first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}});
-document.getElementById("startInvestigation").addEventListener("click",()=>{if(Object.hasOwn(cases,modal.dataset.case))window.location.href="investigate.html?case="+encodeURIComponent(modal.dataset.case)});
+document.querySelectorAll(".open-case").forEach(button=>button.addEventListener("click",()=>{
+  const key=button.closest(".case-card").dataset.case;
+  if(Object.hasOwn(cases,key))window.location.href="investigate.html?case="+encodeURIComponent(key);
+}));
 document.querySelectorAll(".filter").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".filter").forEach(item=>(item.classList.remove("active"),item.setAttribute("aria-pressed","false")));button.classList.add("active");button.setAttribute("aria-pressed","true");const filter=button.dataset.filter;document.querySelectorAll(".case-card").forEach(card=>{card.hidden=filter!=="all"&&card.dataset.category!==filter})}));
 document.getElementById("menuToggle").addEventListener("click",()=>{const open=document.getElementById("nav").classList.toggle("open");document.getElementById("menuToggle").setAttribute("aria-expanded",String(open))});
 document.querySelectorAll("#nav a").forEach(link=>link.addEventListener("click",()=>{document.getElementById("nav").classList.remove("open");document.getElementById("menuToggle").setAttribute("aria-expanded","false")}));
 
-function refreshCards(){document.querySelectorAll(".case-card").forEach(card=>{const c=cases[card.dataset.case];if(!c)return;const p=readCase(c);const label=card.querySelector(".case-progress");label.textContent=p.result?"CASE CLOSED · "+p.result.score+"/100":p.discovered.length?p.discovered.length+"/"+c.evidence.length+" EVIDENCE":"1 PLAYER";card.querySelector(".open-case").textContent=p.result?"REVIEW CASE ↗":p.discovered.length||p.interviews.length||p.notes?"RESUME ↗":"PLAY CASE ↗";});}
+function refreshCards(){document.querySelectorAll(".case-card").forEach(card=>{const c=cases[card.dataset.case];if(!c)return;const p=readCase(c);const label=card.querySelector(".case-progress");label.textContent=p.result?"Result: "+p.result.score+"/100":p.discovered.length?p.discovered.length+"/"+c.evidence.length+" clues inspected":"Not started";card.querySelector(".open-case").textContent=p.result?"Review result →":p.discovered.length||p.interviews.length||p.notes?"Continue case →":"Play case →";});}
 refreshCards();window.addEventListener("pageshow",refreshCards);

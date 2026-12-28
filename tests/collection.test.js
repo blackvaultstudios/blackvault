@@ -68,7 +68,9 @@ test("all six case routes run through interactive handlers and keep independent 
     const w=mockRun(c,store);
     assert.match(w.element("caseHeaderTitle").textContent,new RegExp(c.title.toUpperCase()));
     assert.match(w.element("investigationPanel").innerHTML,/Incident report/);
+    assert.match(w.element("investigationPanel").innerHTML,/How to solve this case/);
     w.nav("evidence");
+    assert.match(w.element("investigationPanel").innerHTML,/Next: interview suspects/);
     for(const e of c.evidence){
       w.click("inspect",{id:e.id});
       if(e.video)assert.match(w.element("investigationPanel").innerHTML,/<video/);
@@ -83,11 +85,13 @@ test("all six case routes run through interactive handlers and keep independent 
       w.click("close-suspect");
     }
     w.nav("timeline");
+    assert.match(w.element("investigationPanel").innerHTML,/Next: connect clues/);
     for(let i=0;i<c.timeline.length;i++){
       let j=w.state().timeline.indexOf(c.timeline[i].id);
       while(j>i){w.click("move",{index:String(j),delta:"-1"});j--}
     }
     w.nav("board");
+    assert.match(w.element("investigationPanel").innerHTML,/Next: submit your answer/);
     for(const l of c.links){w.element("linkA").value=l.a;w.element("linkB").value=l.b;w.submit("boardForm")}
     w.element("notes").value=c.title+" evidence verified";
     w.element("notes").handlers.input();

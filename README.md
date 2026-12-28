@@ -43,6 +43,10 @@ Run automated tests (Node.js 18 or later):
 node --test tests/*.test.js
 ```
 
+## Guided interface
+
+The case library opens investigations directly, puts the introductory case first, and uses persistent evidence progress plus plain-language next-step buttons. The responsive layout increases text contrast and touch target sizes without changing case scoring or saved progress.
+
 ## Current limitations and next milestones
 
 This is a local-browser solo release. All case answers are included in client-side data; it is not a tamper-resistant competitive game. Progress is per browser/device and not synchronized. CCTV videos are AI-generated fictional recreations rather than actual surveillance recordings. Retained record descriptions remain available for precise clues, and not every case has moving footage yet. The homicide case describes fictional death without graphic detail.

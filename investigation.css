@@ -27,3 +27,79 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .brief-visual[data-art="hotel"]{background-image:url("assets/hotel.webp")}
 .evidence-video{width:100%;display:block;max-height:400px;background:#000;border:1px solid #38483b;margin:12px 0}
 .clip-caption{color:#b8b2a6;font:11px/1.6 var(--mono);margin:0 0 15px}
+
+/* Guided investigation: clear navigation, readable evidence, large touch targets. */
+.investigation-body{font-family:Manrope,system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif}
+.investigation-header{padding:16px 24px}
+.case-header-label span,.workspace .eyebrow{font-size:12px;letter-spacing:.6px}
+.case-header-label strong{font-size:16px;letter-spacing:.4px}
+.workspace-status>span{font:600 12px/1.4 var(--sans)}
+.workspace-status p,.workspace-status small{font-size:14px;color:#d7d1c4}
+.progress-track{height:8px;border-radius:4px;overflow:hidden;margin:16px 0 8px}
+#workspaceNav button{font:600 15px/1.3 var(--sans);color:#d6d0c4;min-height:48px;border-radius:5px;border-color:#3a3328;background:#181612}
+#workspaceNav button.selected{border-color:var(--gold);background:#302618;color:#f3d597}
+.sidebar-bottom p{font:13px/1.4 var(--sans);color:#bdb6a8}
+.subtle-button{font-size:14px;min-height:44px}
+.panel-heading h1{line-height:1.15;letter-spacing:-.7px}
+.panel-heading p{font-size:16px;color:#d3cdc1;line-height:1.6}
+.tag{font:600 12px/1.4 var(--sans);letter-spacing:0}
+.dossier,.evidence-detail p,.result-hero p{font-size:16px;line-height:1.65;color:#e1dcd1}
+.dossier h2,.inset-panel h2{font-size:20px}
+.case-guide{padding:18px;border:1px solid #64512d;background:#211c13;border-radius:6px;margin-top:20px}
+.case-guide ol{margin:10px 0 15px;padding-left:22px}
+.case-guide li{padding:5px 0}
+.case-guide p{font-size:14px;color:#d0c4ab;margin:0}
+.next-step{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:28px;border-top:1px solid var(--line);padding-top:18px}
+.next-step p{font-size:14px;color:#c7c0b2;margin:0}
+.next-step .button{flex-shrink:0}
+.evidence-card p,.suspect-card p{font-size:15px;line-height:1.6;color:#ddd6c8}
+.evidence-card h2,.suspect-card h2{font-size:21px}
+.evidence-meta{font:600 12px/1.4 var(--sans);gap:10px;flex-wrap:wrap}
+.evidence-tools button,.question-button{font:600 15px/1.5 var(--sans);min-height:46px;padding:10px 14px;border-radius:5px;color:#e4ded2}
+.evidence-tools button.active{background:#37291a;color:#ffe2a9}
+.record-paper{font:15px/1.7 var(--sans);overflow-wrap:anywhere;padding:18px;color:#efe4cb}
+.cctv-screen .cam-meta,.frame-control span{font:12px/1.5 var(--sans)}
+.answer{font-size:16px}
+.answer small{font-size:11px}
+.timeline-item strong{font-size:15px}
+.timeline-item small{font:12px/1.4 var(--sans);color:#c6bca5}
+.timeline-buttons button{min-width:44px;min-height:44px;font-size:23px;line-height:1}
+.field label,.accusation-form legend{font-size:15px}
+.field select{font:16px/1.4 var(--sans);min-height:48px}
+.connection-item strong,.score-list li{font-size:15px}
+.choice{font-size:16px;align-items:center;min-height:48px;padding:12px 0}
+.choice input{width:21px;height:21px}
+.field-notes label,.field-notes small,.notes-tip{font-size:14px;color:#d2c9b9}
+.field-notes textarea{font:16px/1.6 var(--sans)}
+.field-notes h2{font-size:20px}
+.confirm-dialog p,.empty-info{font-size:16px}
+@media(max-width:650px){
+  .investigation-header{padding:12px 15px;gap:10px}
+  .investigation-header .button{font-size:13px;padding:10px;min-height:44px}
+  .workspace-sidebar{padding:12px 15px;gap:12px}
+  .workspace-status{display:block}
+  .workspace-status h2,.workspace-status p,.workspace-status>span{display:none}
+  .workspace-status .progress-track{margin:0 0 6px}
+  .workspace-status small{font-size:13px}
+  #workspaceNav{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #workspaceNav button{font-size:14px;padding:10px 11px;gap:8px;min-height:48px}
+  .sidebar-bottom{padding-top:4px}
+  .sidebar-bottom p{font-size:12px}
+  .workspace-main{padding:20px 15px 35px}
+  .panel-heading h1{font-size:32px}
+  .panel-heading p{font-size:16px}
+  .brief-visual{height:165px;min-height:0;padding:14px}
+  .brief-visual strong{font-size:19px}
+  .brief-actions{flex-direction:column;align-items:stretch}
+  .next-step{display:grid}
+  .next-step .button{width:100%}
+  .timeline-item{align-items:center;padding:10px;gap:8px}
+  .timeline-buttons button{min-width:44px;min-height:44px}
+  .record-paper{padding:13px}
+  .evidence-detail{padding:15px}
+  .evidence-detail .button{white-space:normal}
+  .case-guide{padding:15px}
+  .frame-control .button{font-size:14px;padding:10px}
+  .connection-item{flex-wrap:wrap}
+  .result-hero{padding:18px}
+}
