@@ -5,6 +5,7 @@ const path=require("node:path");
 const vm=require("node:vm");
 const cases=require("../cases/collection");
 const core=require("../investigation-core");
+const checkpoints=require("../cases/checkpoints");
 const root=path.join(__dirname,"..");
 const file=name=>fs.readFileSync(path.join(root,name),"utf8");
 const html=file("index.html"), ui=file("investigation.js");
@@ -55,14 +56,15 @@ function mockRun(c,store,lang="en"){
   let f;
   const locale=require("../i18n").create(lang);
   locale.url=x=>x; locale.localizeCase=c=>lang==="ar"?require("../cases/ar").localize(c):c;
-  const win={BlackvaultCases:cases,BlackvaultCore:core,BlackvaultI18n:locale,scrollTo(){}};
+  const win={BlackvaultCases:cases,BlackvaultCore:core,BlackvaultI18n:locale,BlackvaultCheckpoints:checkpoints,scrollTo(){}};
   const ctx={window:win,document:{getElementById:element,querySelectorAll(){return[]}},location:{search:"?case="+c.id,replace(){throw Error("Unexpected redirect")}},URLSearchParams,innerWidth:1200,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},setTimeout(){},clearTimeout(){},FormData:class{constructor(){this.v=f}get(k){return this.v[k]}getAll(k){return this.v[k]}}};
   vm.runInNewContext(ui,ctx);
   const click=(action,dataset={})=>element("investigationPanel").handlers.click({target:{closest(){return {dataset:{action,...dataset}}}}});
   const nav=view=>element("workspaceNav").handlers.click({target:{closest(){return {dataset:{view}}}}});
   const submit=id=>element("investigationPanel").handlers.submit({target:{id},preventDefault(){}});
   const state=()=>JSON.parse(store.get("blackvault:"+c.number+":v1"));
-  return {element,click,nav,submit,state,setAnswers:a=>f=a};
+  const check=(stage,wrong=false)=>{const q=checkpoints.question(c.id,stage,lang);f={checkpointAnswer:q?String(wrong?(q.correct+1)%q.options.length:q.correct):null};submit("checkpointForm")};
+  return {element,click,nav,submit,state,check,setAnswers:a=>f=a};
 }
 test("all six case routes run through interactive handlers and keep independent results",()=>{
   const store=new Map();
@@ -71,8 +73,10 @@ test("all six case routes run through interactive handlers and keep independent 
     assert.match(w.element("caseHeaderTitle").textContent,new RegExp(c.title.toUpperCase()));
     assert.match(w.element("investigationPanel").innerHTML,/Incident report/);
     assert.match(w.element("investigationPanel").innerHTML,/How to solve this case/);
-    w.nav("evidence");
-    assert.match(w.element("investigationPanel").innerHTML,/Next: interview suspects/);
+    w.nav("evidence");assert.match(w.element("investigationPanel").innerHTML,/Incident report/);
+    w.check("brief",true);assert.match(w.element("investigationPanel").innerHTML,/Not quite/);assert.equal(w.state().checkpoints.length,0);
+    w.check("brief");assert.match(w.element("investigationPanel").innerHTML,/Checkpoint verified/);
+    w.nav("evidence");assert.match(w.element("investigationPanel").innerHTML,/Inspect every clue/);
     for(const e of c.evidence){
       w.click("inspect",{id:e.id});
       if(e.video)assert.match(w.element("investigationPanel").innerHTML,/<video/);
@@ -80,21 +84,24 @@ test("all six case routes run through interactive handlers and keep independent 
       w.click("collect",{id:e.id});w.click("close-evidence");
     }
     assert.equal(w.state().discovered.length,c.evidence.length);
+    w.check("evidence",true);assert.equal(w.state().checkpoints.length,1);w.check("evidence");
+    assert.match(w.element("investigationPanel").innerHTML,/Next: interview suspects/);
     w.nav("suspects");
     for(const s of c.suspects){
       w.click("suspect",{id:s.id});
       s.questions.forEach((_,q)=>w.click("ask",{id:s.id,question:String(q)}));
       w.click("close-suspect");
     }
-    w.nav("timeline");
-    assert.match(w.element("investigationPanel").innerHTML,/Next: connect clues/);
+    w.check("suspects");w.nav("timeline");w.check("timeline");
+    assert.match(w.element("investigationPanel").innerHTML,/Not quite/);
     for(let i=0;i<c.timeline.length;i++){
       let j=w.state().timeline.indexOf(c.timeline[i].id);
       while(j>i){w.click("move",{index:String(j),delta:"-1"});j--}
     }
-    w.nav("board");
-    assert.match(w.element("investigationPanel").innerHTML,/Next: submit your answer/);
+    w.check("timeline");assert.match(w.element("investigationPanel").innerHTML,/Next: connect clues/);
+    w.nav("board");w.check("board");assert.match(w.element("investigationPanel").innerHTML,/Not quite/);
     for(const l of c.links){w.element("linkA").value=l.a;w.element("linkB").value=l.b;w.submit("boardForm")}
+    w.check("board");assert.match(w.element("investigationPanel").innerHTML,/Next: submit your answer/);
     w.element("notes").value=c.title+" evidence verified";
     w.element("notes").handlers.input();
     w.nav("accuse");w.setAnswers(answers(c));w.submit("accusationForm");
@@ -146,27 +153,84 @@ test("language switch preserves evidence, questions, notes and results across al
   const ar=require("../cases/ar");
   for(const c of Object.values(cases)){
     const store=new Map(), en=mockRun(c,store);
-    en.nav("evidence");en.click("inspect",{id:c.evidence[0].id});en.click("collect",{id:c.evidence[0].id});
+    en.check("brief");en.nav("evidence");en.click("inspect",{id:c.evidence[0].id});en.click("collect",{id:c.evidence[0].id});
     en.element("notes").value="ملاحظة خاصة";en.element("notes").handlers.input();
     const before=en.state(), localized=mockRun(c,store,"ar");
     assert.deepEqual(localized.state(),before);
     assert.equal(localized.element("caseHeaderTitle").textContent,ar.localize(c).title);
-    assert.match(localized.element("investigationPanel").innerHTML,/كيف تحل هذه القضية/);
-    localized.nav("evidence");assert.match(localized.element("investigationPanel").innerHTML,/التالي: استجواب المشتبه بهم/);
+    localized.nav("brief");assert.match(localized.element("investigationPanel").innerHTML,/كيف تحل هذه القضية/);
+    assert.match(localized.element("investigationPanel").innerHTML,/تم التحقق من المرحلة/);
+    localized.nav("evidence");assert.match(localized.element("investigationPanel").innerHTML,/افحص كل الأدلة/);
     for(const e of c.evidence){
       localized.click("inspect",{id:e.id});
       if(e.frames)for(let i=1;i<e.frames.length;i++)localized.click("frame",{delta:"1"});
       localized.click("collect",{id:e.id});localized.click("close-evidence");
     }
-    localized.nav("suspects");
+    localized.check("evidence");localized.nav("suspects");
     for(const s of c.suspects){localized.click("suspect",{id:s.id});s.questions.forEach((_,i)=>localized.click("ask",{id:s.id,question:String(i)}));localized.click("close-suspect")}
-    localized.nav("timeline");assert.match(localized.element("investigationPanel").innerHTML,/أعد ترتيب الأحداث/);
+    localized.check("suspects");localized.nav("timeline");assert.match(localized.element("investigationPanel").innerHTML,/أعد ترتيب الأحداث/);
     for(let i=0;i<c.timeline.length;i++){let j=localized.state().timeline.indexOf(c.timeline[i].id);while(j>i){localized.click("move",{index:String(j),delta:"-1"});j--}}
-    localized.nav("board");assert.match(localized.element("investigationPanel").innerHTML,/اربط الأدلة/);
+    localized.check("timeline");localized.nav("board");assert.match(localized.element("investigationPanel").innerHTML,/اربط الأدلة/);
     for(const l of c.links){localized.element("linkA").value=l.a;localized.element("linkB").value=l.b;localized.submit("boardForm")}
-    localized.nav("accuse");assert.match(localized.element("investigationPanel").innerHTML,/من المسؤول/);
+    localized.check("board");localized.nav("accuse");assert.match(localized.element("investigationPanel").innerHTML,/من المسؤول/);
     localized.setAnswers(answers(c));localized.submit("accusationForm");localized.element("acceptConfirm").handlers.click();
     assert.equal(localized.state().result.score,100);assert.match(localized.element("investigationPanel").innerHTML,/تم حل القضية/);
     const back=mockRun(c,store);assert.equal(back.state().result.score,100);assert.equal(back.element("notes").value,"ملاحظة خاصة");assert.match(back.element("investigationPanel").innerHTML,/Case solved/);
+  }
+});
+
+test("all case checkpoint questions and board facts are bilingual and aligned",()=>{
+  for(const c of Object.values(cases)){
+    assert.equal(checkpoints.prompts(c.id,"en").length,c.links.length);
+    assert.equal(checkpoints.prompts(c.id,"ar").length,c.links.length);
+    for(const stage of ["brief","evidence","suspects"]){
+      const en=checkpoints.question(c.id,stage,"en"),ar=checkpoints.question(c.id,stage,"ar");
+      assert.equal(en.options.length,3);assert.equal(ar.options.length,3);assert.equal(en.correct,ar.correct);
+      assert.ok(en.correct>=0&&en.correct<3);assert.match(ar.question,/[\u0600-\u06ff]/);assert.match(ar.explanation,/[\u0600-\u06ff]/);
+    }
+  }
+});
+test("answer choices shuffle by seed, preserve all IDs and never align every correct choice",()=>{
+  for(const c of Object.values(cases)){
+    const quiz=["brief","evidence","suspects"].map(key=>{const q=checkpoints.question(c.id,key,"en");return {key,values:q.options.map((_,i)=>String(i)),correct:String(q.correct)}});
+    const final=[{key:"suspect",values:c.suspects.map(s=>s.id),correct:c.solution.suspect},{key:"motive",values:c.answers.motive.map(a=>a[0]),correct:c.solution.motive},{key:"method",values:c.answers.method.map(a=>a[0]),correct:c.solution.method}];
+    for(const groups of [quiz,final]){
+      const orders=new Set();
+      for(let seed=0;seed<100;seed++){
+        const order=core.choiceOrders(groups,seed);assert.deepEqual(order,core.choiceOrders(groups,seed));
+        const positions=groups.map(g=>{assert.deepEqual([...order[g.key]].sort(),[...g.values].sort());return order[g.key].indexOf(g.correct)});
+        assert.ok(new Set(positions).size>1);orders.add(JSON.stringify(order));
+      }
+      assert.ok(orders.size>5);
+    }
+  }
+});
+test("checkpoints unlock in sequence, reject extra board links and re-lock after edits",()=>{
+  const c=cases["last-train"],s=complete(c);
+  assert.equal(core.canOpen(s,"evidence"),false);
+  assert.equal(core.verifyCheckpoint(c,s,"evidence","2",2).reason,"locked");
+  for(const stage of ["brief","evidence","suspects"]){const q=checkpoints.question(c.id,stage,"en");assert.ok(core.verifyCheckpoint(c,s,stage,String(q.correct),q.correct).ok)}
+  s.timeline=[...c.timelineStart];assert.equal(core.verifyCheckpoint(c,s,"timeline").reason,"wrong");
+  s.timeline=c.timeline.map(t=>t.id);assert.ok(core.verifyCheckpoint(c,s,"timeline").ok);
+  const extra=core.pair(c.evidence[0].id,c.evidence[1].id);assert.ok(!s.connections.includes(extra));
+  s.connections.push(extra);assert.equal(core.verifyCheckpoint(c,s,"board").reason,"wrong");s.connections.pop();
+  assert.ok(core.verifyCheckpoint(c,s,"board").ok);assert.equal(core.canOpen(s,"accuse"),true);
+  core.invalidateFrom(s,"timeline");assert.equal(core.canOpen(s,"accuse"),false);assert.equal(s.checkpoints.length,3);
+});
+test("old saves keep collected evidence and newly verified checkpoints survive language changes",()=>{
+  const c=cases["room-17"],old={version:1,discovered:[c.evidence[0].id],interviews:[],timeline:c.timelineStart,connections:[],notes:"legacy"};
+  const s=core.normalize(c,old);assert.equal(s.notes,"legacy");assert.deepEqual(s.discovered,old.discovered);assert.deepEqual(s.checkpoints,[]);
+  const q=checkpoints.question(c.id,"brief","en");assert.ok(core.verifyCheckpoint(c,s,"brief",String(q.correct),q.correct).ok);
+  const a=require("../cases/ar").localize(c),next=core.normalize(a,JSON.parse(JSON.stringify(s)));
+  assert.equal(next.choiceSeed,s.choiceSeed);assert.deepEqual(next.checkpoints,s.checkpoints);assert.deepEqual(next.discovered,s.discovered);
+});
+
+test("visible checkpoint choices retain their shuffled order after a wrong attempt and language switch",()=>{
+  for(const c of Object.values(cases)){
+    const store=new Map(),en=mockRun(c,store);
+    const optionOrder=w=>[...w.element("investigationPanel").innerHTML.matchAll(/name="checkpointAnswer" value="([^"]+)"/g)].map(m=>m[1]);
+    const before=optionOrder(en);assert.equal(before.length,3);
+    en.check("brief",true);assert.deepEqual(optionOrder(en),before);
+    const ar=mockRun(c,store,"ar");assert.deepEqual(optionOrder(ar),before);
   }
 });

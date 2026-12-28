@@ -6,7 +6,53 @@
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
   const unique=list=>[...new Set(list)];
   const pair=(a,b)=>[a,b].sort().join("|");
-  function initial(data){return {version:1,discovered:[],interviews:[],timeline:[...data.timelineStart],connections:[],notes:"",result:null};}
+  const stages=["brief","evidence","suspects","timeline","board","accuse"];
+  const checkpointStages=stages.slice(0,-1);
+  function stageReady(data,state,stage){
+    if(stage==="evidence")return state.discovered.length===data.evidence.length;
+    if(stage==="suspects")return state.interviews.length===data.suspects.reduce((n,s)=>n+s.questions.length,0);
+    return checkpointStages.includes(stage);
+  }
+  function timelineCorrect(data,state){return state.timeline.length===data.timeline.length&&state.timeline.every((id,i)=>id===data.timeline[i].id)}
+  function boardProgress(data,state){
+    const expected=data.links.map(l=>pair(l.a,l.b)), valid=state.connections.filter(p=>expected.includes(p));
+    return {matched:expected.filter(p=>valid.includes(p)).length,total:expected.length,extra:state.connections.length-valid.length};
+  }
+  function boardCorrect(data,state){const {matched,total,extra}=boardProgress(data,state);return matched===total&&extra===0}
+  function canOpen(state,stage){const idx=stages.indexOf(stage);return idx>=0&&(!!state.result||idx<=(state.checkpoints||[]).length)}
+  function invalidateFrom(state,stage){const idx=checkpointStages.indexOf(stage);if(idx>=0)state.checkpoints=(state.checkpoints||[]).slice(0,idx)}
+  function verifyCheckpoint(data,state,stage,answer,correct){
+    if(state.result||!checkpointStages.includes(stage)||!canOpen(state,stage))return {ok:false,reason:"locked"};
+    if(!stageReady(data,state,stage))return {ok:false,reason:"incomplete"};
+    let right;
+    if(stage==="timeline")right=timelineCorrect(data,state);
+    else if(stage==="board")right=boardCorrect(data,state);
+    else right=answer!==null&&answer!==undefined&&Number.isInteger(correct)&&String(answer)===String(correct);
+    if(!right)return {ok:false,reason:"wrong"};
+    if(!state.checkpoints.includes(stage))state.checkpoints.push(stage);
+    return {ok:true,reason:"verified"};
+  }
+  // Shuffle with a persisted attempt seed, so English and Arabic share identical IDs/order.
+  function randomFor(seed,key){
+    let h=seed>>>0;for(const c of key)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
+    return ()=>{h=(h+0x6D2B79F5)>>>0;let t=h;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};
+  }
+  function choiceOrders(groups,seed){
+    const result={};
+    for(const g of groups){
+      const arr=[...g.values],rand=randomFor(seed,g.key);
+      for(let i=arr.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
+      result[g.key]=arr;
+    }
+    // Avoid an identical correct-option position across all stages/report questions.
+    const positions=groups.map(g=>result[g.key].indexOf(g.correct));
+    if(groups.length>1&&positions.every(p=>p>=0&&p===positions[0])){
+      const candidates=groups.filter(g=>g.values.length>1);
+      if(candidates.length){const rand=randomFor(seed,"vary-correct-positions"),g=candidates[Math.floor(rand()*candidates.length)],arr=result[g.key],p=arr.indexOf(g.correct),j=(p+1+Math.floor(rand()*(arr.length-1)))%arr.length;[arr[p],arr[j]]=[arr[j],arr[p]]}
+    }
+    return result;
+  }
+  function initial(data){return {version:1,choiceSeed:Math.floor(Math.random()*4294967296),checkpoints:[],discovered:[],interviews:[],timeline:[...data.timelineStart],connections:[],notes:"",result:null};}
   function normalize(data,state){
     const base=initial(data);
     if(!state||state.version!==1)return base;
@@ -17,7 +63,12 @@
     const interviews=unique(Array.isArray(state.interviews)?state.interviews.filter(x=>questions.has(x)):[]);
     const tl=Array.isArray(state.timeline)&&state.timeline.length===events.size&&unique(state.timeline).length===events.size&&state.timeline.every(x=>events.has(x))?state.timeline:base.timeline;
     const connections=unique(Array.isArray(state.connections)?state.connections.filter(x=>typeof x==="string"&&x.split("|").length===2&&x.split("|").every(y=>discovered.includes(y))&&x.split("|")[0]!==x.split("|")[1]).map(x=>pair(...x.split("|"))):[]);
-    const next={...base,discovered,interviews,timeline:tl,connections,notes:typeof state.notes==="string"?state.notes.slice(0,4000):""};
+    const next={...base,choiceSeed:Number.isInteger(state.choiceSeed)&&state.choiceSeed>=0&&state.choiceSeed<=4294967295?state.choiceSeed:base.choiceSeed,discovered,interviews,timeline:tl,connections,notes:typeof state.notes==="string"?state.notes.slice(0,4000):""};
+    const saved=Array.isArray(state.checkpoints)?state.checkpoints:[];
+    for(const stage of checkpointStages){
+      if(!saved.includes(stage)||!stageReady(data,next,stage)||(stage==="timeline"&&!timelineCorrect(data,next))||(stage==="board"&&!boardCorrect(data,next)))break;
+      next.checkpoints.push(stage);
+    }
     if(state.result&&validAccusation(data,state.result.answers)){try{next.result=grade(data,next,state.result.answers)}catch{}}
     return next;
   }
@@ -35,5 +86,5 @@
     const score=theory+discoveries+interviews+timeline+deduction+proof;
     return {answers:{...a,evidence:[...a.evidence]},correct,score,parts:{theory,discoveries,interviews,timeline,deduction,proof},solved:Object.values(correct).every(Boolean)};
   }
-  return {initial,normalize,pair,grade,validAccusation};
+  return {initial,normalize,pair,grade,validAccusation,stages,checkpointStages,choiceOrders,stageReady,timelineCorrect,boardCorrect,boardProgress,canOpen,invalidateFrom,verifyCheckpoint};
 });

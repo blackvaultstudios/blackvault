@@ -129,3 +129,43 @@ html[dir="rtl"] .field-notes textarea{text-align:start}
   html[dir="rtl"] .workspace-sidebar{border-inline-end:0}
   html[dir="rtl"] .panel-heading h1{font-size:30px}
 }
+
+/* Stage checkpoints: verified results, retry hints and progressive unlocking. */
+.workspace-status .checkpoint-progress{font:700 14px/1.5 var(--sans);color:var(--gold2);margin:0 0 6px}
+.checkpoint-nav-help{font:13px/1.5 var(--sans);color:#c7bfaf;margin:-17px 0 0}
+#workspaceNav button.locked-stage{opacity:.55;cursor:not-allowed;border-color:#3a3328;background:#151411}
+#workspaceNav button.locked-stage::after{content:"🔒";font-size:12px;margin-inline-start:auto}
+#workspaceNav button.verified-stage::after{content:"✓";font-weight:800;color:#c4ddae;margin-inline-start:auto}
+.checkpoint{margin-top:26px;padding:22px;border:1px solid #80683b;background:#201a11;border-radius:7px;color:var(--text);outline:none;scroll-margin:16px}
+.checkpoint-kicker{font:700 13px/1.4 var(--sans);color:var(--gold2);margin-bottom:8px}
+.checkpoint h2,.board-prompts h2{font-size:23px;line-height:1.4;margin:0 0 9px}
+.checkpoint p,.board-prompts p{font-size:15px;line-height:1.7;color:#e2d9c9;margin:8px 0 18px}
+.checkpoint-form{display:grid;gap:14px}
+.checkpoint-form fieldset{min-width:0;border:0;padding:0;margin:0}
+.checkpoint-form legend{font-weight:700;font-size:18px;line-height:1.5;margin-bottom:8px;padding:0}
+.checkpoint-form .choice{padding:12px 14px;margin:8px 0;border:1px solid #665339;background:#171510;border-radius:5px;cursor:pointer}
+.checkpoint-form .choice:has(input:checked){border-color:var(--gold2);background:#302618}
+.checkpoint-form .button,.checkpoint-passed .button{justify-self:start}
+.checkpoint-passed{border-color:#62764b;background:#172016}
+.checkpoint-passed h2{color:#c8e4b2}
+.checkpoint-passed .checkpoint-kicker{color:#c8e4b2}
+.confirmed-answer{padding:14px;border-inline-start:3px solid #b7d9a1;background:#202b1b}
+.checkpoint-feedback{border:1px solid #a77542;border-radius:5px;padding:15px;background:#38251a;margin:16px 0}
+.checkpoint-feedback strong{color:#f2ce92;font-size:16px}
+.checkpoint-feedback p{margin:7px 0 0}
+.checkpoint-wait{padding:14px;border-inline-start:3px solid var(--gold);background:#302618;margin:10px 0 0!important}
+.board-prompts{border:1px solid #645132;background:#1b1812;border-radius:6px;padding:18px;margin-bottom:18px}
+.board-prompts ol{margin:10px 0;padding-inline-start:25px}
+.board-prompts li{font-size:15px;line-height:1.65;padding:8px 0}
+.board-prompt-status{display:block;font-size:13px;font-weight:700;color:#e6b379}
+.board-prompt-status.found{color:#bedc9f}
+html[dir="rtl"] .checkpoint p,html[dir="rtl"] .checkpoint-form legend,html[dir="rtl"] .board-prompts li{line-height:1.9}
+@media(max-width:650px){
+  .workspace-status .checkpoint-progress{display:block;font-size:13px;margin:0 0 6px}
+  .checkpoint-nav-help{margin:0;font-size:12px}
+  .checkpoint{padding:16px}
+  .checkpoint h2{font-size:22px}
+  .checkpoint-form .button,.checkpoint-passed .button{width:100%}
+  .checkpoint-form legend{font-size:17px}
+  .board-prompts{padding:15px}
+}

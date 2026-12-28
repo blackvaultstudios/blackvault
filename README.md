@@ -47,6 +47,12 @@ Run automated tests (Node.js 18 or later):
 node --test tests/*.test.js
 ```
 
+## Guided checkpoints
+
+Five checkpoints must be verified before submitting the final report: briefing comprehension, evidence interpretation, interview interpretation, exact chronology, and four prompted evidence connections. Wrong attempts give feedback without scoring penalties; later stages stay locked until verified. Changing a verified timeline or board requires checking it again. Existing progress is retained, but previously unfinished cases now need to pass the new checkpoints. Completed cases remain reviewable.
+
+Answer choices are independently shuffled using a seed saved with each attempt and have non-identical correct positions across checkpoint questions and final report questions. This preserves order when changing language or refreshing; restarting gets a new seed.
+
 ## Guided interface
 
 The case library opens investigations directly, puts the introductory case first, and uses persistent evidence progress plus plain-language next-step buttons. The responsive layout increases text contrast and touch target sizes without changing case scoring or saved progress.

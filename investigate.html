@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090909">
 <title>BLACKVAULT Investigation</title>
-<link rel="stylesheet" href="styles.css?v=3"><link rel="stylesheet" href="investigation.css?v=3">
-<script defer src="cases/missing-negative.js"></script><script defer src="cases/collection.js"></script><script defer src="investigation-core.js"></script><script defer src="cases/ar.js?v=1"></script><script defer src="i18n.js?v=1"></script><script defer src="investigation.js?v=3"></script>
+<link rel="stylesheet" href="styles.css?v=3"><link rel="stylesheet" href="investigation.css?v=4">
+<script defer src="cases/missing-negative.js"></script><script defer src="cases/collection.js"></script><script defer src="investigation-core.js?v=2"></script><script defer src="cases/ar.js?v=1"></script><script defer src="i18n.js?v=2"></script><script defer src="cases/checkpoints.js?v=1"></script><script defer src="investigation.js?v=4"></script>
 </head>
 <body class="investigation-body">
 <header class="investigation-header">
@@ -15,8 +15,9 @@
 </header>
 <div class="workspace">
   <aside class="workspace-sidebar" aria-label="Investigation sections" data-ar-label="أقسام التحقيق">
-    <div class="workspace-status"><span class="live-dot"></span> <span id="caseStatus" data-ar="التحقيق جارٍ">INVESTIGATION OPEN</span><h2 id="sidebarCaseNumber" data-ar="ملف القضية">Case file</h2><p id="sidebarLocation"></p><div class="progress-track"><div id="progressFill"></div></div><small id="progressText" data-ar="لم يُفحص أي دليل بعد">0 evidence inspected</small></div>
+    <div class="workspace-status"><span class="live-dot"></span> <span id="caseStatus" data-ar="التحقيق جارٍ">INVESTIGATION OPEN</span><h2 id="sidebarCaseNumber" data-ar="ملف القضية">Case file</h2><p id="sidebarLocation"></p><div class="progress-track"><div id="progressFill"></div></div><p id="checkpointProgress" class="checkpoint-progress" role="status"></p><small id="progressText" data-ar="لم يُفحص أي دليل بعد">0 evidence inspected</small></div>
     <nav id="workspaceNav"><button data-view="brief" class="selected">▤ <span data-ar="الملخص">Briefing</span></button><button data-view="evidence">▣ <span data-ar="الأدلة">Evidence</span></button><button data-view="suspects">◉ <span data-ar="المشتبه بهم">Suspects</span></button><button data-view="timeline">◷ <span data-ar="التسلسل الزمني">Timeline</span></button><button data-view="board">⌘ <span data-ar="ربط الأدلة">Connect clues</span></button><button data-view="accuse">◆ <span data-ar="تقديم الإجابة">Submit answer</span></button></nav>
+    <p class="checkpoint-nav-help" data-ar="تحقق من كل مرحلة لفتح المرحلة التالية.">Complete each checkpoint to unlock the next stage.</p>
     <div class="sidebar-bottom"><p id="saveStatus" role="status" data-ar="تم حفظ تقدمك على هذا الجهاز">Progress saved on this device</p><button id="resetCase" class="subtle-button" data-ar="إعادة القضية">Restart case</button></div>
   </aside>
   <main id="investigationPanel" class="workspace-main" tabindex="-1"></main>
