@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="BLACKVAULT — cinematic detective cases. Investigate. Connect. Uncover.">
+  <title>BLACKVAULT — Every Secret Has a Story</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="grain"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="BLACKVAULT home"><span class="brand-mark">B</span><span>BLACK<span class="gold">VAULT</span><small>STUDIOS</small></span></a>
+    <nav id="nav"><a href="#cases">CASE FILES</a><a href="#how">HOW TO PLAY</a><a href="#about">THE ARCHIVE</a></nav>
+    <a class="top-cta" href="#cases">ENTER THE VAULT <span>↗</span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-lines"></div>
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> CLASSIFIED INVESTIGATION NETWORK <span class="eyebrow-line"></span> EST. 2026</div>
+        <h1>EVERY SECRET<br>HAS A <em>STORY.</em></h1>
+        <p class="hero-sub">The truth is buried in the details. Read the evidence, question the suspects, and decide what really happened.</p>
+        <div class="hero-actions"><a class="button button-gold" href="#cases">BROWSE CASE FILES <span>↗</span></a><a class="button button-quiet" href="#how">HOW IT WORKS <span>↓</span></a></div>
+        <div class="hero-meta"><span><b>06</b> ACTIVE CASES</span><i></i><span><b>01–08</b> PLAYERS</span><i></i><span><b>100%</b> YOUR DEDUCTION</span></div>
+      </div>
+      <div class="hero-visual" aria-label="Detective investigation desk illustration">
+        <div class="visual-frame">
+          <div class="frame-label"><span>CAM 04 / ARCHIVE ROOM</span><span>REC <b class="rec-dot"></b></span></div>
+          <div class="evidence-wall">
+            <div class="photo photo-one"><span>SUBJECT 01</span></div><div class="photo photo-two"><span>LOCATION A</span></div>
+            <div class="paper"><small>INCIDENT REPORT</small><strong>CASE<br>NO. 014</strong><span>STATUS: OPEN</span></div>
+            <div class="red-string string-a"></div><div class="red-string string-b"></div>
+            <div class="stamp">TOP<br>SECRET</div>
+          </div>
+          <div class="frame-footer"><span>ARCHIVE FEED // 19:42:08</span><span>LAT 33° / LON 35°</span></div>
+        </div>
+        <div class="floating-tag tag-top">EVIDENCE LOG <b>● LIVE</b></div><div class="floating-tag tag-bottom">TRUTH IS IN THE DETAILS.</div>
+      </div>
+      <div class="hero-index">BV — 001 / THE BEGINNING</div>
+    </section>
+
+    <section class="ticker"><div>INVESTIGATE <b>✳</b> CONNECT <b>✳</b> UNCOVER <b>✳</b> QUESTION EVERYTHING <b>✳</b> INVESTIGATE <b>✳</b> CONNECT <b>✳</b> UNCOVER <b>✳</b></div></section>
+
+    <section class="section cases-section" id="cases">
+      <div class="section-head"><div><div class="eyebrow">THE ACTIVE ARCHIVE / 001—006</div><h2>CHOOSE YOUR <em>CASE.</em></h2></div><p>Every file hides a different truth.<br>Some are meant to be solved alone.<br>Others need a team.</p></div>
+      <div class="filter-row"><div class="filters"><button class="filter active" data-filter="all">ALL FILES <span>06</span></button><button class="filter" data-filter="solo">SOLO</button><button class="filter" data-filter="multi">MULTIPLAYER</button></div><span class="sort-label">SORT: <b>NEWEST FIRST ↓</b></span></div>
+      <div class="case-grid" id="caseGrid">
+        <article class="case-card" data-mode="multi" data-case="last-train"><div class="case-image train"><span class="case-number">CASE 001</span><span class="difficulty">●●●○○</span><div class="scene-word">THE<br>LAST<br>TRAIN</div><span class="scene-caption">PLATFORM 09 // 23:17</span></div><div class="case-info"><div class="case-type">MULTIPLAYER <span>45–60 MIN</span></div><h3>The Last Train</h3><p>A passenger vanished between two stations. Five witnesses. Five different stories.</p><div class="case-bottom"><span>2–6 PLAYERS</span><button class="open-case">OPEN FILE ↗</button></div></div></article>
+        <article class="case-card" data-mode="solo" data-case="silent-room"><div class="case-image room"><span class="case-number">CASE 002</span><span class="difficulty">●●●●○</span><div class="scene-word">THE<br>SILENT<br>ROOM</div><span class="scene-caption">PRIVATE RESIDENCE // 08:06</span></div><div class="case-info"><div class="case-type">SOLO <span>30–45 MIN</span></div><h3>The Silent Room</h3><p>A locked room. No forced entry. One detail refuses to make sense.</p><div class="case-bottom"><span>1 PLAYER</span><button class="open-case">OPEN FILE ↗</button></div></div></article>
+        <article class="case-card" data-mode="multi" data-case="blackout"><div class="case-image blackout"><span class="case-number">CASE 003</span><span class="difficulty">●●●●●</span><div class="scene-word">BLACK<br>OUT</div><span class="scene-caption">CITY GRID // POWER FAILURE</span></div><div class="case-info"><div class="case-type">MULTIPLAYER <span>60–75 MIN</span></div><h3>Blackout Protocol</h3><p>The city went dark for eleven minutes. Someone planned for every second.</p><div class="case-bottom"><span>3–8 PLAYERS</span><button class="open-case">OPEN FILE ↗</button></div></div></article>
+        <article class="case-card" data-mode="solo" data-case="missing-negative"><div class="case-image photo"><span class="case-number">CASE 004</span><span class="difficulty">●●○○○</span><div class="scene-word">THE<br>MISSING<br>NEGATIVE</div><span class="scene-caption">DARKROOM // EVIDENCE 04</span></div><div class="case-info"><div class="case-type">SOLO <span>20–30 MIN</span></div><h3>The Missing Negative</h3><p>A photograph was altered. The original could change the whole investigation.</p><div class="case-bottom"><span>1 PLAYER</span><button class="open-case">OPEN FILE ↗</button></div></div></article>
+        <article class="case-card" data-mode="multi" data-case="red-ledger"><div class="case-image ledger"><span class="case-number">CASE 005</span><span class="difficulty">●●●○○</span><div class="scene-word">THE RED<br>LEDGER</div><span class="scene-caption">FINANCIAL DISTRICT // 14:22</span></div><div class="case-info"><div class="case-type">MULTIPLAYER <span>40–55 MIN</span></div><h3>The Red Ledger</h3><p>An anonymous account book links six people who deny knowing each other.</p><div class="case-bottom"><span>2–5 PLAYERS</span><button class="open-case">OPEN FILE ↗</button></div></div></article>
+        <article class="case-card" data-mode="solo" data-case="room-17"><div class="case-image hotel"><span class="case-number">CASE 006</span><span class="difficulty">●●●●○</span><div class="scene-word">ROOM<br>17</div><span class="scene-caption">HOTEL NORTH // FLOOR 03</span></div><div class="case-info"><div class="case-type">SOLO <span>35–50 MIN</span></div><h3>Room 17</h3><p>The guest checked out. The room says otherwise. Reconstruct the final night.</p><div class="case-bottom"><span>1 PLAYER</span><button class="open-case">OPEN FILE ↗</button></div></div></article>
+      </div>
+    </section>
+
+    <section class="how-section" id="how"><div class="section-head"><div><div class="eyebrow">YOUR INVESTIGATION STARTS HERE</div><h2>THINK LIKE A <em>DETECTIVE.</em></h2></div><p>No random guesses. No easy answers.<br>Build a theory that survives the evidence.</p></div><div class="steps"><div class="step"><span>01 / ACCESS</span><div class="step-icon">▤</div><h3>OPEN THE FILE</h3><p>Review the briefing, timeline, and initial case materials.</p></div><div class="step"><span>02 / INVESTIGATE</span><div class="step-icon">⌕</div><h3>FOLLOW THE CLUES</h3><p>Study evidence, compare statements, and spot contradictions.</p></div><div class="step"><span>03 / CONNECT</span><div class="step-icon">⌘</div><h3>BUILD THE THEORY</h3><p>Connect the details and challenge your assumptions.</p></div><div class="step"><span>04 / UNCOVER</span><div class="step-icon">◈</div><h3>MAKE YOUR CALL</h3><p>Submit your conclusion and see whether the facts agree.</p></div></div></section>
+
+    <section class="archive-banner" id="about"><div class="archive-copy"><div class="eyebrow">BLACKVAULT STUDIOS / CLASSIFIED</div><h2>THE CASE IS<br>NEVER <em>CLOSED.</em></h2><p>A growing archive of fictional mysteries built for curious minds, sharp eyes, and people who never take the first answer.</p><a class="button button-gold" href="#cases">START INVESTIGATING ↗</a></div><div class="vault-seal"><div class="seal-ring"><span>BV</span><small>BLACKVAULT<br>STUDIOS</small></div></div></section>
+  </main>
+  <footer><a class="brand" href="#"><span class="brand-mark">B</span><span>BLACK<span class="gold">VAULT</span><small>STUDIOS</small></span></a><span>EVERY SECRET HAS A STORY.</span><span>© 2026 BLACKVAULT STUDIOS</span></footer>
+
+  <div class="modal-backdrop" id="caseModal" aria-hidden="true"><section class="case-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Close">×</button><div class="eyebrow">CLASSIFIED CASE FILE / <span id="modalNumber">001</span></div><h2 id="modalTitle">THE LAST TRAIN</h2><p id="modalDescription"></p><div class="modal-facts"><div><small>MODE</small><b id="modalMode">MULTIPLAYER</b></div><div><small>EST. TIME</small><b id="modalTime">45–60 MIN</b></div><div><small>PLAYERS</small><b id="modalPlayers">2–6</b></div></div><div class="modal-actions"><button class="button button-gold" id="startInvestigation">BEGIN INVESTIGATION ↗</button><button class="button button-quiet" id="closeFile">BACK TO ARCHIVE</button></div><p class="demo-note">DEMO PREVIEW — CASE PROGRESSION AND ANSWER VALIDATION ARE NOT YET CONNECTED.</p></section></div>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
