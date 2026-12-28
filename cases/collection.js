@@ -1,8 +1,8 @@
 /* Original fictional cases. Each uses the same investigation engine. */
 (function(root,factory){
-  if(typeof module==="object") module.exports=factory(require("./missing-negative"));
-  else root.BlackvaultCases=factory(root.BlackvaultCase);
-})(typeof globalThis!=="undefined"?globalThis:this,function(negative){
+  if(typeof module==="object") module.exports=factory(require("./missing-negative"),require("./advanced"));
+  else root.BlackvaultCases=factory(root.BlackvaultCase,root.BlackvaultAdvanced);
+})(typeof globalThis!=="undefined"?globalThis:this,function(negative,advanced){
   const E=(id,type,code,title,source,time,summary,detail,finding,frames)=>({id,type,code,title,source,time,summary,detail,finding,...(frames?{frames}:{})});
   const S=(id,name,role,motive,alibi,qs)=>({id,name,role,initials:name.split(" ").map(x=>x[0]).join(""),motive,alibi,questions:qs.map(([q,a])=>({q,a}))});
   const T=(id,time,label,evidence)=>({id,time,label,evidence});
@@ -125,5 +125,6 @@
   Object.assign(train.evidence.find(e=>e.id==="camera"),{video:"assets/cam-platform-train.mp4",videoCaption:"Fictional CCTV recreation of the 22:40 boarding record. Later retained frames are described in the archive transcript."});
   negative.category="Artifact theft";negative.art="vale-archive";
   Object.assign(negative.evidence.find(e=>e.id==="camera"),{video:"assets/cam-03-archive.mp4",videoCaption:"Fictional CCTV recreation of the 18:46 corridor event. The video illustrates the portfolio departure; rely on the retained records for the exact patch detail."});
-  return Object.fromEntries([train,room,blackout,negative,ledger,hotel].map(c=>[c.id,c]));
+  return Object.fromEntries(advanced.add([train,room,blackout,negative,ledger,hotel]).map(c=>[c.id,c]));
 });
+

@@ -1,5 +1,6 @@
 "use strict";
 const cases=require("../cases/collection"),core=require("../investigation-core"),lab=require("../cases/forensics"),written=require("../cases/written-answers");
+const advanced=require("../cases/advanced");
 const crypto=require("node:crypto");
 const stages=core.checkpointStages;
 const key=()=>crypto.randomBytes(32).toString("hex");
@@ -11,11 +12,15 @@ function create(caseId,name,code){
  return {room:{code,caseId,host:player.id,players:[player],state:core.initial(cases[caseId]),revision:0,attempts:0,updated:Date.now(),messages:[],report:null},token:player.token};
 }
 function join(room,name){
- if(room.state.result)fault("closed");
+ if(room.state.result||room.players.length===0)fault("closed");
  if(room.players.length>=6)fault("full");
  if(!cleanName(name))fault("invalid");
  const player={id:crypto.randomUUID(),name:cleanName(name),token:key()};
  room.players.push(player);room.revision++;room.updated=Date.now();return player.token;
+}
+function migrate(room){
+ const c=cases[room.caseId];if(c&&!room.state.result&&room.state.edition!==c.edition){room.state=core.normalize(c,room.state);room.revision++}
+ return room;
 }
 function member(room,token){const p=room.players.find(p=>p.token===token);if(!p)fault("unauthorized");return p}
 function view(room,token){
@@ -30,7 +35,11 @@ function act(room,token,a){
  const requireStage=stage=>{if(!core.canOpen(s,stage))fault("locked")};
  const add=(list,v)=>{if(!list.includes(v))list.push(v)};
  let outcome="ok";
- if(a.type==="chat"){
+ if(a.type==="leave"){
+  room.players=room.players.filter(p=>p.id!==player.id);
+  if(room.host===player.id)room.host=room.players[0]?.id||null;
+  room.revision++;room.updated=Date.now();return {outcome:"left"};
+ }else if(a.type==="chat"){
   const text=String(a.text??"").trim();if(!text||text.length>500)fault("invalid");
   room.messages.push({id:crypto.randomUUID(),name:player.name,text});room.messages=room.messages.slice(-100);
  }else{
@@ -77,7 +86,7 @@ function act(room,token,a){
    const stage=a.stage;if(!stages.includes(stage)||!core.canOpen(s,stage))fault("locked");
    if(s.checkpoints.includes(stage))break;
    if(!core.stageReady(c,s,stage))fault("incomplete");
-   const answer=written.checkpoint(c.id,stage,a.answer)?0:-1;
+   const answer=written.checkpoint(c.id,stage,a.answer)&&advanced.verify(c.id,stage,a.advancedAnswer)?0:-1;
    const result=core.verifyCheckpoint(c,s,stage,answer,0);
    if(!result.ok){room.attempts++;outcome="wrong"}break;
   }
@@ -98,4 +107,4 @@ function act(room,token,a){
  room.revision++;room.updated=Date.now();
  return {outcome,room:view(room,token)};
 }
-module.exports={create,join,view,act};
+module.exports={create,join,view,act,migrate};

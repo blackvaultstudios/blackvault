@@ -10,7 +10,7 @@ function createServer({roomFile=null}={}){
  const rooms=new Map();
  if(roomFile&&fs.existsSync(roomFile)){
   const saved=JSON.parse(fs.readFileSync(roomFile,"utf8"));
-  for(const r of saved)if(Date.now()-r.updated<roomTTL)rooms.set(r.code,r);
+  for(const r of saved)if(Date.now()-r.updated<roomTTL)rooms.set(r.code,game.migrate(r));
  }
  function persist(){
   if(!roomFile)return;
@@ -41,7 +41,7 @@ function createServer({roomFile=null}={}){
     if(req.method==="POST"&&match[2]==="join"){const a=await read(req);const token=game.join(room,a?.name);persist();return json(res,200,{token,room:game.view(room,token)})}
     const token=String(req.headers.authorization||"").replace(/^Bearer /,"");
     if(req.method==="GET"&&!match[2])return json(res,200,{room:game.view(room,token)});
-    if(req.method==="POST"&&match[2]==="action"){const a=await read(req);const result=game.act(room,token,a);persist();return json(res,200,result)}
+    if(req.method==="POST"&&match[2]==="action"){const a=await read(req);const result=game.act(room,token,a);if(!room.players.length)rooms.delete(room.code);persist();return json(res,200,result)}
     return json(res,405,{error:"method"});
    }
    if(!["GET","HEAD"].includes(req.method)){res.writeHead(405);return res.end()}

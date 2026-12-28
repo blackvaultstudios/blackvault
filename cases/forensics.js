@@ -34,7 +34,8 @@
     const raw=cases[caseId]?.[recordId];if(!raw)return null;
     const [kind,correct,site,siteAr,identity,identityAr]=raw;
     return {id:recordId,kind,correct:String(correct),site:lang==="ar"?siteAr:site,
-      identity:lang==="ar"?identityAr:identity,values:[0,1,2,3].map(String)};
+      identity:lang==="ar"?identityAr:identity,
+      report:lang==="ar"?"سُجلت العينة كوحدة دليل مستقلة. العينة المرجعية عينة مقارنة اصطناعية، ولا تثبت هوية شخص. قارن اتجاه النمط والانقطاعات قبل تسجيل التطابق. لا يمكن تحديد وقت ترك الأثر؛ اربط النتيجة بسجلات الوصول أو الإفادات.":"The questioned trace was recorded as a separate exhibit. The reference is a synthetic comparison control, not proof of personal identity. Compare pattern orientation and interruptions before documenting compatibility. Deposition time is unknown; corroborate with access records or testimony.",values:[0,1,2,3].map(String)};
   }
   const image=(kind,index,trace=false)=>"assets/lab-"+kind+"-"+index+"-"+(trace?"trace":"ref")+".webp";
   function order(caseId,recordId,seed,core){
@@ -50,3 +51,4 @@
   }
   return {cases,exhibit,image,order,verify};
 });
+

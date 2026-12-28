@@ -19,9 +19,10 @@ if(i18n.isArabic){
     card.querySelector(".case-info p").textContent=c.summary;
     const el=card.querySelector(".case-type"), duration=document.createElement("span");
     duration.textContent=c.duration;
-    el.textContent=categoryLabels[card.dataset.category]+" · "+(c.id==="missing-negative"?tr("Start here"):c.difficulty);
+    el.textContent=categoryLabels[card.dataset.category]+" · "+c.difficulty;
     el.append(duration);
   });
 }
 function refreshCards(){document.querySelectorAll(".case-card").forEach(card=>{const c=cases[card.dataset.case];if(!c)return;const p=readCase(c);const label=card.querySelector(".case-progress");label.textContent=p.result?tr("Result: {n}/100",{n:p.result.score}):p.checkpoints.length?tr("{n} / 5 checkpoints verified",{n:p.checkpoints.length}):p.discovered.length?tr("{n}/{total} clues inspected",{n:p.discovered.length,total:c.evidence.length}):tr("Not started");card.querySelector(".open-case").textContent=p.result?tr("Review result →"):p.checkpoints.length||p.discovered.length||p.interviews.length||p.notes?tr("Continue case →"):tr("Play case →");});}
 refreshCards();window.addEventListener("pageshow",refreshCards);
+

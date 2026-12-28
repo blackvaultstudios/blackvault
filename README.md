@@ -5,7 +5,7 @@ A cinematic detective-game platform by BLACKVAULT STUDIOS.
 
 ## V8 development preview — not deployed
 
-This branch adds an initial **free local-network multiplayer** version and written
+This branch started with a **free local-network multiplayer** version and written
 answers to both solo and shared investigations. It is not the live GitHub Pages
 release. Do not merge or deploy without the owner's separate approval.
 
@@ -28,13 +28,12 @@ release. Do not merge or deploy without the owner's separate approval.
 No subscriptions, API keys, databases or external dependencies are needed.
 The server synchronizes evidence, interviews, lab comparisons, CCTV review,
 timeline, four connections, checkpoints, chat and the final report. Updates
-use authenticated room requests and revision checks. Sessions survive refresh
-in the same tab; local room state survives server restarts through
+use authenticated room requests and revision checks. Sessions survive refresh and rejoin on the same browser; local room state survives server restarts through
 `.blackvault-rooms.json` (ignored by Git). Inactive rooms expire after 24 hours.
 The local server is meant for a trusted network: do not expose it directly
-to the public internet. Internet rooms need a separate secure hosting decision,
-not GitHub Pages alone. HTTPS, public-service abuse protection, recovery across
-different browsers, host transfer, and moderation remain future work.
+to the public internet. The optional internet hosting adapter is described
+below. Provider runtime verification, recovery across devices, and moderation
+remain future work.
 
 ### Written answers
 
@@ -66,8 +65,71 @@ server restart persistence. Optional real-browser regression:
 `node tests/browser-multiplayer.cjs` requires Playwright and Chromium installed
 locally; it has not yet been run successfully in the development environment.
 Mobile visual inspection and CCTV playback still need verification on actual
-browsers. The original two CCTV clips are reused; no additional footage or
-story expansion is included in this milestone.
+browsers. The V8.1 section below supersedes the initial milestone with added footage and story expansions.
+
+## V8.1 expert edition — staged development, not published
+
+All six cases now have Expert difficulty, 61 evidence exhibits (18 added),
+19 suspects, 64 interview questions (6 added), eight events per case,
+and two extra written verification questions per case. The additional challenges
+require independent record comparisons, calculations, corrected clocks, account
+identifiers, or checks against red herrings. Chronology timestamps are hidden
+until verification. Collected evidence no longer displays a conclusion that
+would spoil the deduction. The Missing Negative includes three matching synthetic
+archive-image exhibits to inspect visually. All cases retain the written records
+for accessibility. Eleven lab comparisons include written lab reports.
+
+All six cases now have an actual MP4 video player. Four original animated
+fictional CCTV reconstructions were added for Cases 002, 003, 005 and 006.
+These are stylized, computer-generated reenactments, not recordings of real
+people or events. The two older original video assets are retained.
+All six were decoded locally and support HTTP byte-range playback; native
+controls, manual replay, ±5s seeks, speed and retry are available. Camera
+transcripts remain accessible if playback fails.
+
+Prior completed scores are retained on migration; unfinished investigations
+preserve valid discoveries, notes and interviews, but newly expanded stages must
+be reverified. Multiplayer supports explicit host transfer on leaving a room,
+local-device rejoin, persisted sessions, and shared written answers. Room state
+expires 24 hours after the last mutation.
+
+### Optional internet multiplayer (free-tier hosting prepared)
+
+A separate Cloudflare Workers/Durable Objects adapter and static build are
+included. Cloudflare documents SQLite-backed Durable Objects on Workers Free.
+See [Durable Objects overview](https://developers.cloudflare.com/durable-objects/)
+and [pricing and free allowances](https://developers.cloudflare.com/durable-objects/platform/pricing/).
+This is subject to provider quotas; do not enable a paid plan. The free plan may
+reject requests when quotas are exhausted. No Cloudflare account or hosting
+resource has been created, and nothing is deployed. The existing GitHub Pages
+site remains unaffected.
+
+Development-only local build:
+
+```sh
+node scripts/build-public.js
+node --test tests/*.test.js
+```
+
+Once the project owner separately approves publication and creates/connects a
+Workers Free account, use Wrangler to preview locally, then deploy the approved
+branch. Do not run a cloud deployment command before approval. The adapter
+uses a Durable Object per private room, authenticated room tokens, serialized
+updates and automatic expiry, serves only allowlisted build assets, and includes
+best-effort rate limiting. Public-service load, provider runtime compatibility,
+mobile browsers, and internet latency still need testing. There is no claim that
+the client-side game answers are tamper-resistant. Local multiplayer needs only
+Node.js 18+.
+
+### Verification
+
+- Automated Node tests: 47 passing, covering all six expert case workflows,
+  language, no-spoiler validation, migration, private-room rules, synchronization,
+  HTTP media ranges, and hosting adapter logic using mocked Durable Object storage.
+- All six videos decoded without errors using FFmpeg.
+- Chromium browser regression is present but the local browser executable
+  is missing; visual/interaction verification on real phones and the cloud
+  runtime is not certified.
 
 ## Play (original release documentation)
 

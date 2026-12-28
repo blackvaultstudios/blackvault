@@ -236,3 +236,21 @@ html[dir="rtl"] .lab-scan span{direction:rtl}.lab-scan b{color:var(--gold2);font
 .written-input:focus-visible,.board-form input:focus-visible{outline:2px solid #d9b87c;outline-offset:2px}
 textarea.written-input{resize:vertical;min-height:90px}
 @media(max-width:650px){.written-input,.board-form input{font-size:16px}.workspace-main{min-width:0;overflow-wrap:anywhere}}
+
+/* V8.1 mobile investigation navigation and source-document readability. */
+.mobile-case-tools{display:none}
+.record-paper{white-space:pre-wrap;line-height:1.75;overflow-wrap:anywhere}
+.camera-toolbar .button,.camera-toolbar select{min-height:44px}
+@media(max-width:650px){
+ .workspace-sidebar,.workspace-main,.field-notes{scroll-margin-top:12px}
+ .mobile-case-tools{display:flex;position:sticky;bottom:0;z-index:10;background:#15130f;border-top:1px solid #62543a;padding:6px 9px max(6px,env(safe-area-inset-bottom));gap:6px}
+ .mobile-case-tools a{flex:1;min-height:46px;display:grid;place-items:center;font-size:13px;font-weight:650;color:#f0d6a7;border:1px solid #5b4b33;border-radius:7px;text-align:center}
+ .workspace-main p,.record-paper,.evidence-detail>p{font-size:16px}
+ .timeline-buttons button{min-width:44px;min-height:44px}
+ .lab-scan span{font-size:12px}
+}
+.source-exhibit{margin:16px 0;background:#171713;border:1px solid #4d4638;border-radius:8px;padding:10px}
+.source-exhibit img{display:block;width:100%;height:auto;border-radius:4px}
+.source-exhibit figcaption{color:#d6ccb9;font-size:13px;margin-top:6px}
+.lab-report{background:#201c16;border:1px solid #5b4b36;border-radius:6px;padding:10px;margin:12px 0;color:#e5dccb}
+.lab-report summary{min-height:40px;cursor:pointer;font-weight:650;color:#e6c98d}

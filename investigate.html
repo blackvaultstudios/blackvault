@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090909">
 <title>BLACKVAULT Investigation</title>
-<link rel="stylesheet" href="styles.css?v=3"><link rel="stylesheet" href="investigation.css?v=8">
-<script defer src="cases/missing-negative.js"></script><script defer src="cases/collection.js"></script><script defer src="investigation-core.js?v=8"></script><script defer src="cases/ar.js?v=1"></script><script defer src="i18n.js?v=8"></script><script defer src="cases/checkpoints.js?v=1"></script><script defer src="cases/forensics.js?v=1"></script><script defer src="cases/written-answers.js?v=8"></script><script defer src="investigation.js?v=8"></script>
+<link rel="stylesheet" href="styles.css?v=3"><link rel="stylesheet" href="investigation.css?v=9">
+<script defer src="cases/advanced.js?v=9"></script><script defer src="cases/missing-negative.js"></script><script defer src="cases/collection.js?v=9"></script><script defer src="investigation-core.js?v=9"></script><script defer src="cases/ar.js?v=9"></script><script defer src="i18n.js?v=9"></script><script defer src="cases/checkpoints.js?v=1"></script><script defer src="cases/forensics.js?v=9"></script><script defer src="cases/written-answers.js?v=9"></script><script defer src="investigation.js?v=9"></script>
 </head>
 <body class="investigation-body">
 <header class="investigation-header">
@@ -23,6 +23,7 @@
   <main id="investigationPanel" class="workspace-main" tabindex="-1"></main>
   <aside class="field-notes"><div class="eyebrow" data-ar="ملاحظاتك">YOUR NOTES</div><h2 data-ar="دفتر الملاحظات">Notebook</h2><label for="notes" data-ar="دوّن أي شيء مريب. تُحفظ ملاحظاتك تلقائياً.">Write down anything suspicious. Your notes save automatically.</label><textarea id="notes" maxlength="4000" placeholder="What doesn't add up?" data-ar-placeholder="ما الذي لا يبدو منطقياً؟"></textarea><small id="noteCount"></small><div class="notes-tip"><strong data-ar="نصيحة للمحقق">Investigation tip</strong><p data-ar="قد تكشف وثيقة ما حدث، بينما تثبت أخرى هوية المسؤول. قارن المصادر المستقلة قبل استخلاص النتائج.">One document may identify an action, but another can establish who did it. Compare independent sources before making a deduction.</p></div></aside>
 </div>
+<nav class="mobile-case-tools" aria-label="Quick navigation" data-ar-label="تنقل سريع"><a href="#workspaceNav" data-ar="المراحل">Stages</a><a href="#investigationPanel" data-ar="التحقيق">Investigation</a><a href="#notes" data-ar="الملاحظات">Notebook</a></nav>
 <dialog id="confirmDialog" class="confirm-dialog"><h2 id="confirmTitle" data-ar="تأكيد الإجراء">Confirm action</h2><p id="confirmText"></p><div class="dialog-actions"><button class="button button-quiet" id="cancelConfirm" data-ar="إلغاء">Cancel</button><button class="button button-gold" id="acceptConfirm" data-ar="تأكيد">Confirm</button></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="labImageDialog" class="lab-image-dialog"><div class="lab-image-heading"><strong id="labImageTitle"></strong><button type="button" class="button button-quiet" id="closeLabImage" data-ar="أغلق الصورة">Close image</button></div><img id="labLargeImage" alt=""></dialog>

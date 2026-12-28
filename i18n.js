@@ -5,6 +5,12 @@
   else root.BlackvaultI18n=api.init(root);
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
   const ar={
+ "Written lab report":"تقرير المختبر المكتوب",
+ "Synthetic evidence illustration — open to enlarge":"صورة دليل اصطناعية — افتحها للتكبير",
+ "Enter the exact answer":"اكتب الإجابة الدقيقة",
+ "Exhibit filed. Cross-reference the primary record with other exhibits.":"تم حفظ الدليل. قارن السجل الأساسي بالأدلة الأخرى.",
+ "Use ↑ and ↓ to reconstruct the sequence. Return to the evidence to find each event’s time.":"استخدم السهمين لإعادة بناء التسلسل. عد إلى الأدلة لمعرفة وقت كل حدث.",
+ "Cross-reference {code}":"راجع الدليل {code}",
     "Write your deduction":"اكتب استنتاجك",
     "Enter the matching reference number":"اكتب رقم العينة المطابقة",
     "Incorrect attempts reduce your accuracy score.":"تقلل المحاولات الخاطئة من نقاط الدقة.",

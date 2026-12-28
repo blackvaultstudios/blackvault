@@ -52,7 +52,7 @@
     }
     return result;
   }
-  function initial(data){return {version:1,choiceSeed:Math.floor(Math.random()*4294967296),failedAttempts:0,reportDraft:{},checkpoints:[],discovered:[],forensics:[],cameraFrames:{},interviews:[],timeline:[...data.timelineStart],connections:[],notes:"",result:null};}
+  function initial(data){return {version:1,edition:data.edition||8,choiceSeed:Math.floor(Math.random()*4294967296),failedAttempts:0,reportDraft:{},checkpoints:[],discovered:[],forensics:[],cameraFrames:{},interviews:[],timeline:[...data.timelineStart],connections:[],notes:"",result:null};}
   function normalize(data,state){
     const base=initial(data);
     if(!state||state.version!==1)return base;
@@ -74,6 +74,8 @@
       next.checkpoints.push(stage);
     }
     if(state.result?.written){try{next.result=gradeWritten(data,next,state.result.answers,state.result.correct)}catch{}}else if(state.result&&validAccusation(data,state.result.answers)){try{next.result=grade(data,next,state.result.answers)}catch{}}
+    if(next.result&&((state.edition||8)<base.edition||state.result.historical)&&Number.isInteger(state.result.score)&&state.result.score>=0&&state.result.score<=100&&state.result.parts&&Object.values(state.result.parts).every(n=>Number.isInteger(n)&&n>=0)&&Object.values(state.result.parts).reduce((a,b)=>a+b,0)===state.result.score){next.result={...next.result,score:state.result.score,parts:state.result.parts,historical:true,...(state.result.rank?{rank:state.result.rank}:{})}}
+
     return next;
   }
   function validAccusation(data,a){return !!a&&data.suspects.some(x=>x.id===a.suspect)&&data.answers.motive.some(x=>x[0]===a.motive)&&data.answers.method.some(x=>x[0]===a.method)&&Array.isArray(a.evidence)&&new Set(a.evidence).size===a.evidence.length&&a.evidence.length<=3&&a.evidence.every(x=>data.evidence.some(e=>e.id===x));}

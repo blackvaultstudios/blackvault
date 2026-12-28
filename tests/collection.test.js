@@ -57,14 +57,14 @@ function mockRun(c,store,lang="en"){
   let f;
   const locale=require("../i18n").create(lang);
   locale.url=x=>x; locale.localizeCase=c=>lang==="ar"?require("../cases/ar").localize(c):c;
-  const win={BlackvaultCases:cases,BlackvaultCore:core,BlackvaultI18n:locale,BlackvaultCheckpoints:checkpoints,BlackvaultForensics:lab,BlackvaultWritten:require("../cases/written-answers"),scrollTo(){}};
+  const win={BlackvaultCases:cases,BlackvaultCore:core,BlackvaultI18n:locale,BlackvaultCheckpoints:checkpoints,BlackvaultForensics:lab,BlackvaultWritten:require("../cases/written-answers"),BlackvaultAdvanced:require("../cases/advanced"),scrollTo(){}};
   const ctx={window:win,document:{getElementById:element,querySelectorAll(){return[]}},location:{search:"?case="+c.id,replace(){throw Error("Unexpected redirect")}},URLSearchParams,innerWidth:1200,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},setTimeout(){},clearTimeout(){},FormData:class{constructor(){this.v=f}get(k){return this.v[k]}getAll(k){return this.v[k]}}};
   vm.runInNewContext(ui,ctx);
   let activeRecord;const click=(action,dataset={})=>{if(action==="inspect")activeRecord=dataset.id;return element("investigationPanel").handlers.click({target:{closest(){return {dataset:{action,...dataset}}}}})};
   const nav=view=>element("workspaceNav").handlers.click({target:{closest(){return {dataset:{view}}}}});
   const submit=id=>element("investigationPanel").handlers.submit({target:{id},preventDefault(){}});
   const state=()=>JSON.parse(store.get("blackvault:"+c.number+":v1"));
-  const check=(stage,wrong=false)=>{const q=checkpoints.question(c.id,stage,lang);f={checkpointAnswer:q?(wrong?q.options[(q.correct+1)%q.options.length]:q.options[q.correct]):null};submit("checkpointForm")};
+  const check=(stage,wrong=false)=>{const q=checkpoints.question(c.id,stage,lang);f={checkpointAnswer:q?(wrong?q.options[(q.correct+1)%q.options.length]:q.options[q.correct]):null,advancedAnswer:require("../cases/advanced").challenge(c.id,stage,lang)?.answer};submit("checkpointForm")};
   return {element,click,nav,submit,state,check,setAnswers:a=>{
     if(a.labAnswer!==undefined){f={labAnswer:String(lab.order(c.id,activeRecord,state().choiceSeed,core).indexOf(a.labAnswer)+1)}}
     else if(a.suspect){const d=lang==="ar"?require("../cases/ar").localize(c):c;f={suspect:d.suspects.find(x=>x.id===a.suspect).name,motive:d.answers.motive.find(x=>x[0]===a.motive)[1],method:d.answers.method.find(x=>x[0]===a.method)[1],evidence:a.evidence.map(id=>c.evidence.find(e=>e.id===id).code).join(", ")}}

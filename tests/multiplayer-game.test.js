@@ -7,7 +7,7 @@ for(const c of Object.values(cases)){
   assert.throws(()=>post({type:"collect",id:c.evidence[0].id}),/locked/);
   assert.equal(post({type:"check",stage:"brief",answer:"unrelated nonsense"}).outcome,"wrong");
   assert.equal(room.state.checkpoints.length,0);
-  const check=(stage,lang="en")=>{const x=q.question(c.id,stage,lang);return post({type:"check",stage,answer:x?.options[x.correct]})};
+  const check=(stage,lang="en")=>{const x=q.question(c.id,stage,lang);return post({type:"check",stage,answer:x?.options[x.correct],advancedAnswer:require("../cases/advanced").challenge(c.id,stage,lang)?.answer})};
   assert.equal(check("brief","ar").outcome,"ok");
   for(const e of c.evidence){
    if(e.frames)for(let i=0;i<e.frames.length;i++)post({type:"frame",id:e.id,index:i});

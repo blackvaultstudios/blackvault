@@ -1,9 +1,9 @@
 /* Arabic display translations. Case IDs, evidence codes, times and grading keys stay unchanged. */
 (function(root,factory){
-  const api=factory();
+  const api=typeof module==="object"?factory(require("./advanced"),require("./collection")):factory(root.BlackvaultAdvanced,root.BlackvaultCases);
   if(typeof module==="object") module.exports=api;
   else root.BlackvaultArabic=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(advanced,cases){
   const translations={
     "last-train":{
       intro:["القطار الأخير","محطة نورثلاين المركزية","اختفى كاتب التحقيقات الصحفية أدريان كول أثناء الرحلة الأخيرة لقطار نورثلاين. عثرت عليه الشرطة لاحقاً سالماً في مكتب محطة قريبة. يقول كول إن شخصاً ضغط عليه لتفويت اجتماع سري، لكنه لم يتمكن من تحديد من دبّر الأمر. اكشف المسؤول عن الاختطاف وما حاول إخفاءه.","حدد المسؤول عن اختفاء كول، وفّق بين إفادات الشهود المتناقضة، واكشف الدافع.","يختفي صحفي خلال رحلة القطار الأخيرة ليلاً. اكتشف حقيقة الاجتماع الذي فوّته."],
@@ -140,6 +140,7 @@
       solution:"أنشأ أوين ميرسر سجل المغادرة المزيف لاستضافة المجموعة التي وعدها بغرفة. تربط سجلات الحجز وتدقيق الدخول ومرجع الفاتورة غير المتطابق التغيير الإداري به. ينفي اتصال إليز وجرد محتويات الغرفة بشكل مستقل أنها سجلت مغادرتها أو اختفت. كانت بخير طوال الوقت."
     }
   };
+  advanced.addArabic(translations,cases);
   const labels={
     "Kidnapping":"اختطاف","Homicide":"جريمة قتل","Archive theft":"سرقة أرشيف","Artifact theft":"سرقة مقتنيات","Financial fraud":"احتيال مالي","Disappearance":"اختفاء",
     "Moderate":"متوسط","Advanced":"متقدم","Expert":"خبير","Document":"وثيقة","Photograph":"صورة","CCTV":"كاميرا مراقبة","Statement":"إفادة","All":"الكل",
@@ -169,3 +170,4 @@
   }
   return {localize,labels,translations};
 });
+

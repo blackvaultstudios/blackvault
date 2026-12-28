@@ -60,10 +60,21 @@
   const canonical=["en","ar"].map(lang=>{const q=questions.question(id,stage,lang);return q.options[q.correct]});
   return matches(answer,checks[id][stage],canonical);
  }
+ function oneEdit(a,b){
+  if(a===b)return true;
+  if(Math.abs(a.length-b.length)>1||Math.min(a.length,b.length)<5)return false;
+  if(a.length===b.length){const diff=[...a].map((c,i)=>c===b[i]?-1:i).filter(i=>i>=0);return diff.length===1||(diff.length===2&&diff[1]===diff[0]+1&&a[diff[0]]===b[diff[1]]&&a[diff[1]]===b[diff[0]])}
+  if(a.length>b.length)[a,b]=[b,a];
+  for(let i=0;i<b.length;i++)if(b.slice(0,i)+b.slice(i+1)===a)return true;
+  return false;
+ }
  function report(data,field,answer){
   const c=cases[data.id],a=arabic.localize(c),sol=c.solution[field];
   if(field==="suspect"){
-   const n=normalize(answer);return [c,a].some(d=>{const name=d.suspects.find(s=>s.id===sol).name;const words=normalize(name).split(" ");return n===words.join(" ")||n===words.at(-1)||n===words[0]});
+   const n=normalize(answer),aliases=s=>{const words=normalize(s.name).split(" ");return [words.join(" "),words.at(-1),words[0]]};
+   // Reject exact names of another suspect before considering a one-character typo.
+   if([c,a].some(d=>d.suspects.some(s=>s.id!==sol&&aliases(s).includes(n))))return false;
+   return [c,a].some(d=>aliases(d.suspects.find(s=>s.id===sol)).some(x=>oneEdit(n,x)));
   }
   return matches(answer,checks[c.id]?.[field],[c,a].map(d=>d.answers[field].find(x=>x[0]===sol)[1]));
  }

@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  const cases=window.BlackvaultCases, core=window.BlackvaultCore, i18n=window.BlackvaultI18n, tr=i18n.t, checkpoints=window.BlackvaultCheckpoints, lab=window.BlackvaultForensics, written=window.BlackvaultWritten;
+  const cases=window.BlackvaultCases, core=window.BlackvaultCore, i18n=window.BlackvaultI18n, tr=i18n.t, checkpoints=window.BlackvaultCheckpoints, lab=window.BlackvaultForensics, written=window.BlackvaultWritten, advanced=window.BlackvaultAdvanced;
   const requested=new URLSearchParams(location.search).get("case")||"missing-negative";
   if(!Object.hasOwn(cases,requested)){location.replace(i18n.url("index.html#cases"));return;}
   const data=i18n.localizeCase(cases[requested]), key="blackvault:"+data.number+":v1";
@@ -57,10 +57,10 @@
     if(state.result||current==="accuse"||(current==="evidence"&&activeEvidence)||(current==="suspects"&&activeSuspect))return "";
     const idx=core.checkpointStages.indexOf(current), next=core.stages[idx+1];
     const nextLabel={brief:"Start: inspect evidence",evidence:"Next: interview suspects",suspects:"Next: order the timeline",timeline:"Next: connect clues",board:"Next: submit your answer"}[current];
-    const q=checkpoints.question(data.id,current,i18n.lang), passed=state.checkpoints.includes(current), ready=core.stageReady(data,state,current), failed=feedback[current]==="wrong";
+    const q=checkpoints.question(data.id,current,i18n.lang), challenge=advanced.challenge(data.id,current,i18n.lang), passed=state.checkpoints.includes(current), ready=core.stageReady(data,state,current), failed=feedback[current]==="wrong";
     const header='<div class="checkpoint-kicker">'+esc(tr("Checkpoint {n} of 5",{n:idx+1}))+'</div>';
     if(passed){
-      const answer=q?'<p class="confirmed-answer"><strong>'+esc(tr("Correct answer:"))+'</strong> '+esc(q.options[q.correct])+'</p><p>'+esc(q.explanation)+'</p>':'<p>'+esc(tr(current==="timeline"?"All events are in the correct chronological order.":"All four required evidence connections are correct."))+'</p>';
+      const answer=q?'<p class="confirmed-answer"><strong>'+esc(tr("Correct answer:"))+'</strong> '+esc(q.options[q.correct])+'</p><p>'+esc(q.explanation)+'</p>'+(challenge?'<p class="confirmed-answer"><strong>'+esc(challenge.prompt)+'</strong> '+esc(challenge.answer)+'</p>':""):'<p>'+esc(tr(current==="timeline"?"All events are in the correct chronological order.":"All four required evidence connections are correct."))+'</p>';
       return '<section class="checkpoint checkpoint-passed" id="checkpointPanel" tabindex="-1">'+header+'<h2>✓ '+esc(tr("Checkpoint verified"))+'</h2>'+answer+button(nextLabel,"navigate",'data-target="'+next+'"',"button button-gold")+'</section>';
     }
     let html='<section class="checkpoint" id="checkpointPanel" tabindex="-1">'+header+'<h2>'+esc(tr("Check your deduction"))+'</h2><p>'+esc(tr("Verify this step before moving on. Incorrect attempts reduce your accuracy score."))+'</p>';
@@ -73,7 +73,7 @@
     }
     html+='<form id="checkpointForm" class="checkpoint-form">';
     if(q){
-      html+='<fieldset><legend>'+esc(q.question)+'</legend>'+typed("checkpointAnswer","Write your deduction",true)+'</fieldset>';
+      html+='<fieldset><legend>'+esc(q.question)+'</legend>'+typed("checkpointAnswer","Write your deduction",true)+'</fieldset>'+(challenge?'<fieldset><legend>'+esc(challenge.prompt)+'</legend>'+typed("advancedAnswer","Enter the exact answer")+'</fieldset>':"");
     }else html+='<p>'+esc(tr(current==="timeline"?"When every event is in order, check your timeline.":"Match all four facts above, then check your connections. Only those four pairs are required."))+'</p>';
     return html+'<div class="checkpoint-actions"><button class="button button-gold" type="submit">'+esc(tr(q?"Check my answer":current==="timeline"?"Check timeline":"Check connections"))+'</button>'+(current!=="brief"?button("Review previous answers","review-history"):"")+'</div></form></section>';
   }
@@ -83,9 +83,9 @@
     const titles={brief:"Briefing",evidence:"Evidence",suspects:"Suspects",timeline:"Timeline",board:"Connect clues"};
     const reversed=[...previous].reverse();
     const entries=reversed.map((stage,i)=>{
-      const q=checkpoints.question(data.id,stage,i18n.lang);
+      const q=checkpoints.question(data.id,stage,i18n.lang), challenge=advanced.challenge(data.id,stage,i18n.lang);
       let content;
-      if(q)content='<p class="history-question">'+esc(q.question)+'</p><p class="history-answer"><strong>'+esc(tr("Correct answer:"))+'</strong> '+esc(q.options[q.correct])+'</p><p class="history-explanation">'+esc(q.explanation)+'</p>';
+      if(q)content='<p class="history-question">'+esc(q.question)+'</p><p class="history-answer"><strong>'+esc(tr("Correct answer:"))+'</strong> '+esc(q.options[q.correct])+'</p><p class="history-explanation">'+esc(q.explanation)+'</p>'+(challenge?'<p><strong>'+esc(challenge.prompt)+'</strong> '+esc(challenge.answer)+'</p>':"");
       else if(stage==="timeline")content='<p class="history-question">'+esc(tr("Verified chronological order"))+'</p><ol class="history-list">'+data.timeline.map(t=>'<li><bdi class="history-time">'+esc(t.time)+'</bdi> '+esc(t.label)+'</li>').join("")+'</ol>';
       else content='<p class="history-question">'+esc(tr("Verified evidence connections"))+'</p><ul class="history-list">'+data.links.map(l=>'<li><strong>'+esc(ev(l.a).code+" "+ev(l.a).title)+' ↔ '+esc(ev(l.b).code+" "+ev(l.b).title)+'</strong><span>'+esc(l.reason)+'</span></li>').join("")+'</ul>';
       const expanded=openReviews?openReviews.includes(stage):i===0;
@@ -114,9 +114,9 @@
   function setupCamera(){
     const video=getVideo();if(!video)return;
     const fmt=n=>Number.isFinite(n)?Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0"):"--:--";
-    const update=()=>{$("cameraTime").textContent=fmt(video.currentTime)+" / "+fmt(video.duration)};
+    const update=()=>{if(getVideo()===video&&$("cameraTime"))$("cameraTime").textContent=fmt(video.currentTime)+" / "+fmt(video.duration)};
     for(const event of ["timeupdate","loadedmetadata","durationchange","seeked"])video.addEventListener(event,update);
-    const fail=()=>{$("cameraError").hidden=false};
+    const fail=()=>{if(getVideo()===video&&$("cameraError"))$("cameraError").hidden=false};
     video.addEventListener("error",fail);video.querySelector("source")?.addEventListener("error",fail);
     $("cameraRate").addEventListener("change",()=>{video.playbackRate=Number($("cameraRate").value)});
     update();
@@ -132,7 +132,7 @@
     const kind=tr(group.kind==="finger"?"FINGERPRINT ANALYSIS":"FOOTWEAR IMPRESSION");
     const instruction=tr(group.kind==="finger"?"Tap any image to examine it at full size. Compare the ridge flow and interruptions to the reference cards.":"Tap any image to examine it at full size. Compare the tread shapes and spacing with the reference cards.");
     const imageButton=(src,label)=>'<button type="button" class="lab-scan" data-action="lab-zoom" data-src="'+esc(src)+'" data-label="'+esc(label)+'" aria-label="'+esc(tr("Open enlarged image")+": "+label)+'"><img src="'+esc(src)+'" alt="'+esc(label)+'" width="320" height="400" loading="lazy"><span>'+esc(label)+' <b aria-hidden="true">⤢</b></span></button>';
-    return '<section class="lab-panel"><div class="lab-header"><div><div class="eyebrow">'+esc(kind)+'</div><h3>'+esc(tr("Forensic laboratory"))+'</h3></div><span class="lab-badge">'+esc(tr("Fictional laboratory sample"))+'</span></div><p>'+esc(group.site)+'</p><p class="lab-instruction">'+esc(instruction)+'</p><div class="lab-comparison"><div class="lab-trace">'+imageButton(lab.image(group.kind,group.correct,true),tr("Questioned trace"))+'</div><div class="lab-references">'+order.map((ref,i)=>imageButton(lab.image(group.kind,ref),tr("Reference {n}",{n:String(i+1).padStart(2,"0")}))).join("")+'</div></div>'+
+    return '<section class="lab-panel"><div class="lab-header"><div><div class="eyebrow">'+esc(kind)+'</div><h3>'+esc(tr("Forensic laboratory"))+'</h3></div><span class="lab-badge">'+esc(tr("Fictional laboratory sample"))+'</span></div><p>'+esc(group.site)+'</p><details class="lab-report"><summary>'+esc(tr("Written lab report"))+'</summary><p>'+esc(group.report)+'</p></details><p class="lab-instruction">'+esc(instruction)+'</p><div class="lab-comparison"><div class="lab-trace">'+imageButton(lab.image(group.kind,group.correct,true),tr("Questioned trace"))+'</div><div class="lab-references">'+order.map((ref,i)=>imageButton(lab.image(group.kind,ref),tr("Reference {n}",{n:String(i+1).padStart(2,"0")}))).join("")+'</div></div>'+
       (done?'<div class="lab-result" role="status"><strong>✓ '+esc(tr("Comparison verified"))+'</strong><p>'+esc(tr("Consistent with {reference}: {identity}.",{reference:String(correctNumber).padStart(2,"0"),identity:group.identity}))+'</p><p>'+esc(tr("A compatible pattern does not prove who left it, when it was deposited, or who committed the crime."))+'</p></div>':state.result?'<p class="muted">'+esc(tr("Use the original case records alongside this fictional lab exercise."))+'</p>':'<form id="labForm"><fieldset><legend>'+esc(tr("Which reference is consistent with the trace?"))+'</legend><div class="lab-choices">'+typed("labAnswer","Enter the matching reference number")+'</div></fieldset>'+(labFeedback[e.id]?'<p class="lab-failure" role="status">'+esc(tr("Comparison not verified. Examine the images again."))+'</p>':'')+'<button type="submit" class="button button-gold">'+esc(tr("Verify comparison"))+'</button></form>')+'</section>';
   }
   function evidence(){
@@ -140,11 +140,12 @@
     let html=heading("EVIDENCE ARCHIVE","Examine the records","Open each clue and inspect its records. Review CCTV footage and verify forensic comparisons before collecting the clue.",tr("{n} / {total} COLLECTED",{n:state.discovered.length,total:data.evidence.length}));
     if(activeEvidence){const e=ev(activeEvidence);const done=state.discovered.includes(e.id);html+='<section class="evidence-detail" aria-label="'+esc(tr("Selected evidence"))+'">'+button("← All evidence","close-evidence")+'<div class="evidence-meta" style="margin-top:18px"><span>'+esc(e.code+" / "+tr(e.type))+'</span><span>'+esc(e.source)+'</span></div><h2>'+esc(e.title)+'</h2><p>'+esc(e.summary)+'</p>';
       if(e.frames){if(e.video)html+=cameraPlayer(e);html+='<div id="cctvTranscript" aria-live="polite">'+cameraTranscript(e)+'</div>'}
+      if(e.image)html+='<figure class="source-exhibit"><a href="'+esc(e.image)+'" target="_blank" rel="noopener"><img src="'+esc(e.image)+'" alt="'+esc(e.title)+'"></a><figcaption>'+esc(tr("Synthetic evidence illustration — open to enlarge"))+'</figcaption></figure>';
       html+='<div class="record-paper">'+esc(e.detail)+'</div>';
       const group=labGroup(e.id);
       if(group)html+=labPanel(e,group);
       if(!done&&group&&!state.forensics.includes(e.id))html+='<p class="muted">'+esc(tr("Inspect the lab sample before collecting this clue."))+'</p>';
-      html+=(done?'<p class="finding"><strong>'+esc(tr("Recorded observation:"))+'</strong> '+esc(e.finding)+'</p><div class="brief-actions">'+button("Back to evidence list","close-evidence","","button button-gold")+'</div>':'<div class="brief-actions">'+button("Mark inspected","collect",'id="collectEvidence" data-id="'+e.id+'" '+(!canCollect(e)?"disabled":""),"button button-gold")+'</div>')+'</section>';
+      html+=(done?'<p class="finding"><strong>'+esc(tr("Recorded observation:"))+'</strong> '+esc(state.result?e.finding:tr("Exhibit filed. Cross-reference the primary record with other exhibits."))+'</p><div class="brief-actions">'+button("Back to evidence list","close-evidence","","button button-gold")+'</div>':'<div class="brief-actions">'+button("Mark inspected","collect",'id="collectEvidence" data-id="'+e.id+'" '+(!canCollect(e)?"disabled":""),"button button-gold")+'</div>')+'</section>';
       return html;
     }
     html+='<div class="evidence-tools" aria-label="'+esc(tr("Evidence filters"))+'">'+types.map(t=>button(t,"filter",'data-filter="'+t+'" aria-pressed="'+(t===evidenceFilter)+'"',t===evidenceFilter?"active":"")).join("")+'</div><div class="evidence-grid">';
@@ -156,7 +157,7 @@
     if(activeSuspect){const s=suspect(activeSuspect);return html+'<div class="evidence-detail">'+button("← All suspects","close-suspect")+'<div class="dossier-top" style="margin-top:20px"><div class="initials">'+esc(s.initials)+'</div><div><h2>'+esc(s.name)+'</h2><p>'+esc(s.role)+'</p></div></div><p><strong>'+esc(tr("Possible motive:"))+'</strong> '+esc(s.motive)+'</p><p><strong>'+esc(tr("Claimed alibi:"))+'</strong> '+esc(s.alibi)+'</p><div class="question-list">'+s.questions.map((q,i)=>'<div>'+button(q.q,"ask",'data-id="'+s.id+'" data-question="'+i+'" aria-expanded="'+state.interviews.includes(s.id+":"+i)+'"',"question-button")+(state.interviews.includes(s.id+":"+i)?'<p class="answer"><small>'+esc(tr("RECORDED RESPONSE"))+'</small>'+esc(q.a)+'</p>':"")+'</div>').join("")+'</div></div>'}
     return html+'<div class="suspect-grid">'+data.suspects.map(s=>'<article class="suspect-card"><div class="dossier-top"><div class="initials">'+esc(s.initials)+'</div><div><h2>'+esc(s.name)+'</h2><p>'+esc(s.role)+'</p></div></div><p><strong>'+esc(tr("Possible motive:"))+'</strong> '+esc(s.motive)+'</p><p><strong>'+esc(tr("Claimed alibi:"))+'</strong> '+esc(s.alibi)+'</p><p>'+esc(tr("{n} / {total} questions completed",{n:state.interviews.filter(x=>x.startsWith(s.id+":")).length,total:s.questions.length}))+'</p>'+button("Interview suspect →","suspect",'data-id="'+s.id+'"')+'</article>').join("")+'</div>';
   }
-  function timeline(){return heading("CHRONOLOGY","Reconstruct the sequence","Use ↑ and ↓ to arrange events from earliest to latest. Inspect evidence to reveal missing times.")+'<ol class="timeline-list">'+state.timeline.map((id,i)=>{const t=item(id),seen=state.discovered.includes(t.evidence);return '<li class="timeline-item"><span class="timeline-number">'+String(i+1).padStart(2,"0")+'</span><div><strong>'+esc(t.label)+'</strong><small>'+ (seen?esc(t.time):esc(tr("TIME UNKNOWN — INSPECT {code}",{code:ev(t.evidence).code})))+'</small></div><div class="timeline-buttons">'+button("↑","move",'data-index="'+i+'" data-delta="-1" aria-label="'+esc(tr("Move {event} earlier",{event:t.label}))+'" '+(!i||state.result?"disabled":""),"")+button("↓","move",'data-index="'+i+'" data-delta="1" aria-label="'+esc(tr("Move {event} later",{event:t.label}))+'" '+(i===state.timeline.length-1||state.result?"disabled":""),"")+'</div></li>'}).join("")+'</ol><p class="muted">'+esc(tr("Your sequence is saved automatically. It will be assessed when you close the case."))+'</p>'}
+  function timeline(){return heading("CHRONOLOGY","Reconstruct the sequence","Use ↑ and ↓ to reconstruct the sequence. Return to the evidence to find each event’s time.")+'<ol class="timeline-list">'+state.timeline.map((id,i)=>{const t=item(id),seen=state.discovered.includes(t.evidence);return '<li class="timeline-item"><span class="timeline-number">'+String(i+1).padStart(2,"0")+'</span><div><strong>'+esc(t.label)+'</strong><small>'+ ((state.result||state.checkpoints.includes("timeline"))?esc(t.time):esc(tr("Cross-reference {code}",{code:ev(t.evidence).code})))+'</small></div><div class="timeline-buttons">'+button("↑","move",'data-index="'+i+'" data-delta="-1" aria-label="'+esc(tr("Move {event} earlier",{event:t.label}))+'" '+(!i||state.result?"disabled":""),"")+button("↓","move",'data-index="'+i+'" data-delta="1" aria-label="'+esc(tr("Move {event} later",{event:t.label}))+'" '+(i===state.timeline.length-1||state.result?"disabled":""),"")+'</div></li>'}).join("")+'</ol><p class="muted">'+esc(tr("Your sequence is saved automatically. It will be assessed when you close the case."))+'</p>'}
   function board(){
     
     return heading("DEDUCTION BOARD","Connect the evidence","Choose two inspected clues that support the same fact, then connect them.",tr("{n} CONNECTIONS",{n:state.connections.length}))+boardPromptList()+
@@ -203,7 +204,7 @@
       case "reset":reset();return;
       default:return;
     }
-    render();
+    render(current,["inspect","close-evidence","suspect","close-suspect"].includes(action));
     const next=[...panel.querySelectorAll("button[data-action]")].find(x=>x.dataset.action===action&&x.dataset.id===id&&x.dataset.question===question&&x.dataset.index===index&&x.dataset.delta===delta&&!x.disabled);
     if(next)next.focus({preventScroll:true});else panel.focus({preventScroll:true});
   });
@@ -220,7 +221,7 @@
     }
     if(form.id==="checkpointForm"){
       const q=checkpoints.question(data.id,current,i18n.lang), answer=q?new FormData(form).get("checkpointAnswer"):null;
-      const result=core.verifyCheckpoint(data,state,current,q?(written.checkpoint(data.id,current,answer)?0:-1):null,q?0:undefined);if(result.reason==="wrong")state.failedAttempts++;
+      const result=core.verifyCheckpoint(data,state,current,q?(written.checkpoint(data.id,current,answer)&&advanced.verify(data.id,current,new FormData(form).get("advancedAnswer"))?0:-1):null,q?0:undefined);if(result.reason==="wrong")state.failedAttempts++;
       feedback[current]=result.reason;
       if(result.reason==="incomplete"){toast("Finish this stage before checking.");return}
       if(result.reason==="locked"){toast("Verify the previous checkpoint first.");return}
