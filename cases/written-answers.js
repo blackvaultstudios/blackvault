@@ -8,7 +8,7 @@
  // Every group must be supported by a term. EN and AR are accepted regardless of display language.
  const checks={
  "last-train":{
- brief:[["cole","كول"],["forced","pressure","coerce","abduction","kidnap","اجبر","اكراه","اختطاف","ضغط"],["meeting","handover","report","اجتماع","تسليم","تقرير"]],
+ brief:[["cole","كول"],["forced","pressure","coerce","abduct","kidnap","disappearance","disappear","vanish","اجبر","اكراه","اختطاف","خطف","ضغط","اختفاء","اختفي"],["meeting","handover","report","suppress","silence","cover up","اجتماع","تسليم","تقرير","اخفاء","اخفي","اسكات"]],
  evidence:[["boarded","got on","صعد","ركب"],["planned","intended","booking","plan","خطه","خطط","حجز","ينوي"]],
  suspects:[["left","departure","departed","غادر","مغادره"],["before","early","قبل","مبكر"],["visitor","voss","cole","الزائر","فوس","كول"]],
  motive:[["suppress","prevent","hide","cover up","stop","منع","اخفاء","اخفي","اخفاء"],["compensation","figures","report","تعويضات","ارقام","تقرير"]],

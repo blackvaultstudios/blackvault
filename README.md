@@ -3,7 +3,7 @@
 **Every secret has a story.**  
 A cinematic detective-game platform by BLACKVAULT STUDIOS.
 
-## V8 development preview — not deployed
+## V8 development branch — separate test Worker only
 
 This branch started with a **free local-network multiplayer** version and written
 answers to both solo and shared investigations. It is not the live GitHub Pages
@@ -67,7 +67,7 @@ locally; it has not yet been run successfully in the development environment.
 Mobile visual inspection and CCTV playback still need verification on actual
 browsers. The V8.1 section below supersedes the initial milestone with added footage and story expansions.
 
-## V8.1 expert edition — staged development, not published
+## V8.1 expert edition — test deployment, not production
 
 All six cases now have Expert difficulty, 61 evidence exhibits (18 added),
 19 suspects, 64 interview questions (6 added), eight events per case,
@@ -100,8 +100,8 @@ included. Cloudflare documents SQLite-backed Durable Objects on Workers Free.
 See [Durable Objects overview](https://developers.cloudflare.com/durable-objects/)
 and [pricing and free allowances](https://developers.cloudflare.com/durable-objects/platform/pricing/).
 This is subject to provider quotas; do not enable a paid plan. The free plan may
-reject requests when quotas are exhausted. No Cloudflare account or hosting
-resource has been created, and nothing is deployed. The existing GitHub Pages
+reject requests when quotas are exhausted. A separate test Worker was deployed successfully on 28 December 2026; the
+original GitHub Pages release remains unchanged. The existing GitHub Pages
 site remains unaffected.
 
 Development-only local build:
@@ -133,9 +133,19 @@ commit, and start a fresh build for the development branch rather than
 retrying an older commit. Keep the Worker on the free plan and leave the
 production GitHub Pages branch unchanged pending final review and approval.
 
+### V8.2 browser-test fixes
+
+The deployed preview was opened in Chrome; room creation and Arabic display
+worked, and wrong written answers revealed no solution. Corrected the lobby
+and invite language, made a new named join distinct from resuming a saved
+detective, separated checkpoint drafts by stage, and accepted natural English
+and Arabic paraphrases of the railway briefing. The homepage now correctly
+explains written answers and accuracy penalties. Full phone and real-browser
+end-to-end verification remains in progress. Production is not authorized.
+
 ### Verification
 
-- Automated Node tests: 47 passing, covering all six expert case workflows,
+- Automated Node tests: 48 passing, covering all six expert case workflows,
   language, no-spoiler validation, migration, private-room rules, synchronization,
   HTTP media ranges, and hosting adapter logic using mocked Durable Object storage.
 - All six videos decoded without errors using FFmpeg.

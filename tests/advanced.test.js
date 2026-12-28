@@ -28,3 +28,9 @@ test("HTTP video requests support media byte ranges for all six cases",async()=>
 test("written suspect checker permits a small typo but rejects another suspect",()=>{
  const c=cases["last-train"];assert.ok(written.report(c,"suspect","Soren Voss"));assert.ok(written.report(c,"suspect","Soren Vos"));assert.equal(written.report(c,"suspect","Mira Haddad"),false);
 });
+
+test("briefing allows natural bilingual paraphrases without weakening essential concepts",()=>{
+ const id="last-train",stage="brief";
+ for(const answer of ["Who arranged Adrian Cole’s disappearance and why they wanted him to miss the confidential meeting","Determine who orchestrated the abduction of Adrian Cole and what they were attempting to suppress.","من دبّر اختفاء أدريان كول لإفشال الاجتماع؟"])assert.ok(written.checkpoint(id,stage,answer),answer);
+ for(const answer of ["A missing sandwich","Cole disappeared","A meeting was cancelled"])assert.equal(written.checkpoint(id,stage,answer),false,answer);
+});
