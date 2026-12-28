@@ -1,8 +1,16 @@
 "use strict";
 (() => {
-  const data=window.BlackvaultCase, core=window.BlackvaultCore, key="blackvault:004:v1";
+  const cases=window.BlackvaultCases, core=window.BlackvaultCore;
+  const requested=new URLSearchParams(location.search).get("case")||"missing-negative";
+  if(!Object.hasOwn(cases,requested)){location.replace("index.html#cases");return;}
+  const data=cases[requested], key="blackvault:"+data.number+":v1";
   const $=id=>document.getElementById(id);
   const panel=$("investigationPanel"), notes=$("notes");
+  document.title=data.title+" — BLACKVAULT Investigation";
+  $("caseHeaderNumber").textContent="RESTRICTED ACCESS / CASE "+data.number;
+  $("caseHeaderTitle").textContent=data.title.toUpperCase();
+  $("sidebarCaseNumber").textContent="Case "+data.number;
+  $("sidebarLocation").textContent=data.location;
   let current="brief", evidenceFilter="All", activeEvidence=null, frameIndex=0, frameSeen=new Set(), activeSuspect=null, confirmAction=null, toastTimer;
   let state=core.initial(data);
   try {const raw=localStorage.getItem(key);if(raw)state=core.normalize(data,JSON.parse(raw));}catch{}
@@ -30,14 +38,14 @@
     if(focus){panel.focus({preventScroll:true});if(innerWidth<=650)panel.scrollIntoView({block:"start",behavior:"instant"});else window.scrollTo(0,0)}
     save();
   }
-  function brief(){return heading("CASE BRIEF / BV-004",data.title,"Solo investigation • "+data.difficulty+" • "+data.duration,state.result?"CASE CLOSED":"ACTIVE FILE")+
-    '<div class="brief-visual" role="img" aria-label="Vale Photography Archive"><div><span>CASE LOCATION / VALE ARCHIVE</span><strong>The exhibition before opening</strong></div></div>'+
-    '<section class="dossier"><h2>Incident report</h2><p>'+esc(data.briefing)+'</p><h2>Investigation objective</h2><p>'+esc(data.objective)+'</p><p>Inspect the eight records, interview the four people involved, arrange the timeline, and connect evidence on the deduction board. Your final accusation must include a suspect, motive, method and three supporting exhibits. The case closes when you submit.</p></section><div class="brief-actions">'+button(state.result?"Review resolution":"Open evidence archive","navigate",'data-target="'+(state.result?"accuse":"evidence")+'"',"button button-gold")+button("View suspect dossiers","navigate",'data-target="suspects"')+'</div>'}
+  function brief(){return heading("CASE BRIEF / BV-"+data.number,data.title,data.category+" • Solo investigation • "+data.difficulty+" • "+data.duration,state.result?"CASE CLOSED":"ACTIVE FILE")+
+    '<div class="brief-visual" data-art="'+esc(data.art)+'" role="img" aria-label="'+esc(data.location)+'"><div><span>CASE LOCATION</span><strong>'+esc(data.location)+'</strong></div></div>'+
+    '<section class="dossier"><h2>Incident report</h2><p>'+esc(data.briefing)+'</p><h2>Investigation objective</h2><p>'+esc(data.objective)+'</p><p>Inspect the '+data.evidence.length+' records, interview the '+data.suspects.length+' people involved, arrange the timeline, and connect evidence on the deduction board. Your final accusation must include a suspect, motive, method and three supporting exhibits. The case closes when you submit.</p></section><div class="brief-actions">'+button(state.result?"Review resolution":"Open evidence archive","navigate",'data-target="'+(state.result?"accuse":"evidence")+'"',"button button-gold")+button("View suspect dossiers","navigate",'data-target="suspects"')+'</div>'}
   function evidence(){
     const types=["All",...new Set(data.evidence.map(e=>e.type))];
-    let html=heading("EVIDENCE ARCHIVE","Examine the records","Inspect evidence to collect it. CCTV records require all retained frames to be reviewed.",state.discovered.length+" / 8 COLLECTED");
+    let html=heading("EVIDENCE ARCHIVE","Examine the records","Inspect evidence to collect it. CCTV records require all retained frames to be reviewed.",state.discovered.length+" / "+data.evidence.length+" COLLECTED");
     if(activeEvidence){const e=ev(activeEvidence);const done=state.discovered.includes(e.id);html+='<section class="evidence-detail" aria-label="Selected evidence">'+button("← Back to archive","close-evidence")+'<div class="evidence-meta" style="margin-top:18px"><span>'+esc(e.code+" / "+e.type)+'</span><span>'+esc(e.source)+'</span></div><h2>'+esc(e.title)+'</h2><p>'+esc(e.summary)+'</p>';
-      if(e.frames){const f=e.frames[frameIndex];html+='<div class="cctv-screen"><div class="cam-meta">CAM 03 / '+esc(f.time)+' / RETAINED FRAME</div><p>'+esc(f.caption)+'</p><div class="cam-meta">ARCHIVE TRANSCRIPT · FRAME '+(frameIndex+1)+' OF '+e.frames.length+'</div></div><div class="frame-control">'+button("← Previous","frame",'data-delta="-1" '+(!frameIndex?"disabled":""))+'<span>'+frameSeen.size+' / '+e.frames.length+' reviewed</span>'+button("Next →","frame",'data-delta="1" '+(frameIndex===e.frames.length-1?"disabled":""))+'</div>'}
+      if(e.frames){const f=e.frames[frameIndex];if(e.video){html+='<video class="evidence-video" controls playsinline preload="metadata" aria-label="Fictional CCTV reconstruction"><source src="'+esc(e.video)+'" type="video/mp4">Your browser does not support video playback.</video><p class="clip-caption">'+esc(e.videoCaption||"Fictional CCTV reconstruction")+'</p>';}html+='<div class="cctv-screen"><div class="cam-meta">CCTV / '+esc(f.time)+' / RETAINED FRAME</div><p>'+esc(f.caption)+'</p><div class="cam-meta">ARCHIVE TRANSCRIPT · FRAME '+(frameIndex+1)+' OF '+e.frames.length+'</div></div><div class="frame-control">'+button("← Previous","frame",'data-delta="-1" '+(!frameIndex?"disabled":""))+'<span>'+frameSeen.size+' / '+e.frames.length+' reviewed</span>'+button("Next →","frame",'data-delta="1" '+(frameIndex===e.frames.length-1?"disabled":""))+'</div>'}
       html+='<div class="record-paper">'+esc(e.detail)+'</div>'+(done?'<p class="finding"><strong>Recorded observation:</strong> '+esc(e.finding)+'</p>':'<div class="brief-actions">'+button("Mark inspected","collect",'data-id="'+e.id+'" '+(state.result||(e.frames&&frameSeen.size<e.frames.length)?"disabled":""),"button button-gold")+'</div>')+'</section>';
       return html;
     }
@@ -50,7 +58,7 @@
     if(activeSuspect){const s=suspect(activeSuspect);return html+'<div class="evidence-detail">'+button("← All suspects","close-suspect")+'<div class="dossier-top" style="margin-top:20px"><div class="initials">'+esc(s.initials)+'</div><div><h2>'+esc(s.name)+'</h2><p>'+esc(s.role)+'</p></div></div><p><strong>Possible motive:</strong> '+esc(s.motive)+'</p><p><strong>Claimed alibi:</strong> '+esc(s.alibi)+'</p><div class="question-list">'+s.questions.map((q,i)=>'<div>'+button(q.q,"ask",'data-id="'+s.id+'" data-question="'+i+'" aria-expanded="'+state.interviews.includes(s.id+":"+i)+'"',"question-button")+(state.interviews.includes(s.id+":"+i)?'<p class="answer"><small>RECORDED RESPONSE</small>'+esc(q.a)+'</p>':"")+'</div>').join("")+'</div></div>'}
     return html+'<div class="suspect-grid">'+data.suspects.map(s=>'<article class="suspect-card"><div class="dossier-top"><div class="initials">'+esc(s.initials)+'</div><div><h2>'+esc(s.name)+'</h2><p>'+esc(s.role)+'</p></div></div><p><strong>Possible motive:</strong> '+esc(s.motive)+'</p><p><strong>Claimed alibi:</strong> '+esc(s.alibi)+'</p><p>'+state.interviews.filter(x=>x.startsWith(s.id+":")).length+' / '+s.questions.length+' questions completed</p>'+button("Enter interrogation ↗","suspect",'data-id="'+s.id+'"')+'</article>').join("")+'</div>';
   }
-  function timeline(){return heading("CHRONOLOGY","Reconstruct the night","Move these events into chronological order. Inspect the linked records to reveal their timestamps.")+'<ol class="timeline-list">'+state.timeline.map((id,i)=>{const t=item(id),seen=state.discovered.includes(t.evidence);return '<li class="timeline-item"><span class="timeline-number">'+String(i+1).padStart(2,"0")+'</span><div><strong>'+esc(t.label)+'</strong><small>'+ (seen?esc(t.time):"TIME UNKNOWN — INSPECT "+esc(ev(t.evidence).code))+'</small></div><div class="timeline-buttons">'+button("↑","move",'data-index="'+i+'" data-delta="-1" aria-label="Move '+esc(t.label)+' earlier" '+(!i||state.result?"disabled":""),"")+button("↓","move",'data-index="'+i+'" data-delta="1" aria-label="Move '+esc(t.label)+' later" '+(i===state.timeline.length-1||state.result?"disabled":""),"")+'</div></li>'}).join("")+'</ol><p class="muted">Your sequence is saved automatically. It will be assessed when you close the case.</p>'}
+  function timeline(){return heading("CHRONOLOGY","Reconstruct the sequence","Move these events into chronological order. Inspect the linked records to reveal their timestamps.")+'<ol class="timeline-list">'+state.timeline.map((id,i)=>{const t=item(id),seen=state.discovered.includes(t.evidence);return '<li class="timeline-item"><span class="timeline-number">'+String(i+1).padStart(2,"0")+'</span><div><strong>'+esc(t.label)+'</strong><small>'+ (seen?esc(t.time):"TIME UNKNOWN — INSPECT "+esc(ev(t.evidence).code))+'</small></div><div class="timeline-buttons">'+button("↑","move",'data-index="'+i+'" data-delta="-1" aria-label="Move '+esc(t.label)+' earlier" '+(!i||state.result?"disabled":""),"")+button("↓","move",'data-index="'+i+'" data-delta="1" aria-label="Move '+esc(t.label)+' later" '+(i===state.timeline.length-1||state.result?"disabled":""),"")+'</div></li>'}).join("")+'</ol><p class="muted">Your sequence is saved automatically. It will be assessed when you close the case.</p>'}
   function board(){
     const options=state.discovered.map(id=>'<option value="'+id+'">'+esc(ev(id).code+" — "+ev(id).title)+'</option>').join("");
     return heading("DEDUCTION BOARD","Connect the evidence","Create links between inspected exhibits. Connect independent records that support the same conclusion.",state.connections.length+" CONNECTIONS")+
@@ -103,5 +111,5 @@
     if(form.id==="boardForm"){const a=$("linkA").value,b=$("linkB").value;if(!a||!b||a===b){toast("Choose two different exhibits");return}const p=core.pair(a,b);if(state.connections.includes(p)){toast("Connection already recorded");return}state.connections.push(p);render();toast("Connection added");return}
     if(form.id==="accusationForm"){const f=new FormData(form),a={suspect:f.get("suspect"),motive:f.get("motive"),method:f.get("method"),evidence:f.getAll("evidence")};if(a.evidence.length!==3){toast("Select exactly three supporting exhibits");return}confirmation("Close this investigation?","Your report will be graded and the solution revealed. To try again, restart the case.",()=>{try{state.result=core.grade(data,state,a);render("accuse",true)}catch(e){toast(e.message)}})}
   });
-  render("brief");
+  render(state.result?"accuse":"brief");
 })();

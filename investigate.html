@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090909">
-<title>Case 004 — BLACKVAULT Investigation</title>
+<title>BLACKVAULT Investigation</title>
 <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="investigation.css">
-<script defer src="cases/missing-negative.js"></script><script defer src="investigation-core.js"></script><script defer src="investigation.js"></script>
+<script defer src="cases/missing-negative.js"></script><script defer src="cases/collection.js"></script><script defer src="investigation-core.js"></script><script defer src="investigation.js"></script>
 </head>
 <body class="investigation-body">
 <header class="investigation-header">
   <a href="index.html" class="brand" aria-label="Return to BLACKVAULT"><span class="brand-mark">B</span><span>BLACK<span class="gold">VAULT</span><small>STUDIOS</small></span></a>
-  <div class="case-header-label"><span>RESTRICTED ACCESS / CASE 004</span><strong>THE MISSING NEGATIVE</strong></div>
+  <div class="case-header-label"><span id="caseHeaderNumber">RESTRICTED ACCESS</span><strong id="caseHeaderTitle">INVESTIGATION</strong></div>
   <a class="button button-quiet" href="index.html#cases">← EXIT CASE</a>
 </header>
 <div class="workspace">
   <aside class="workspace-sidebar" aria-label="Investigation sections">
-    <div class="workspace-status"><span class="live-dot"></span> <span id="caseStatus">INVESTIGATION OPEN</span><h2>Case 004</h2><p>Vale Photography Archive</p><div class="progress-track"><div id="progressFill"></div></div><small id="progressText">0 / 8 evidence inspected</small></div>
+    <div class="workspace-status"><span class="live-dot"></span> <span id="caseStatus">INVESTIGATION OPEN</span><h2 id="sidebarCaseNumber">Case file</h2><p id="sidebarLocation"></p><div class="progress-track"><div id="progressFill"></div></div><small id="progressText">0 evidence inspected</small></div>
     <nav id="workspaceNav"><button data-view="brief" class="selected">▤ <span>Briefing</span></button><button data-view="evidence">▣ <span>Evidence archive</span></button><button data-view="suspects">◉ <span>Interrogation</span></button><button data-view="timeline">◷ <span>Timeline</span></button><button data-view="board">⌘ <span>Deduction board</span></button><button data-view="accuse">◆ <span>Final accusation</span></button></nav>
     <div class="sidebar-bottom"><p id="saveStatus" role="status">Progress saved on this device</p><button id="resetCase" class="subtle-button">Restart case</button></div>
   </aside>

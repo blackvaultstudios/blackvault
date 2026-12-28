@@ -3,41 +3,50 @@
 **Every secret has a story.**  
 A cinematic detective-game platform by BLACKVAULT STUDIOS.
 
-## Play the prototype
+## Play
 
-Open `index.html` in a modern browser (or serve this directory with a static HTTP server). Select **The Missing Negative**, then **Begin Investigation**. No build step is required.
+Open `index.html` in a modern browser (or serve the project through a static HTTP server), select any case, and begin the investigation. No build step or registration is needed.
 
-### Playable now — Case 004
-- An original, self-contained fictional mystery at the Vale Photography Archive.
-- Eight records with document inspection and a three-frame CCTV transcript review.
-- Four suspect dossiers and 13 interactive interrogation questions.
-- Chronology reconstruction, evidence-pair deduction board and detective notebook.
-- Accusation with suspect, motive, method and three supporting exhibits.
-- Score out of 100, solution reveal, and local progress/resume/replay.
-- Cinematic original archive illustration, dark/antique-gold design and responsive interface.
+## Case archive
 
-Five other case briefings remain in development. The multiplayer filters remain, but multiplayer is not yet implemented.
+| Case | Category | Difficulty |
+| --- | --- | --- |
+| 001 — The Last Train | Kidnapping | Advanced |
+| 002 — The Silent Room | Homicide (non-graphic) | Advanced |
+| 003 — Blackout Protocol | Archive theft | Expert |
+| 004 — The Missing Negative | Artifact theft | Moderate |
+| 005 — The Red Ledger | Financial fraud | Advanced |
+| 006 — Room 17 | Disappearance | Advanced |
+
+All six original fictional investigations are playable in solo mode. Every case has separate clues, suspects, motives, alibis, interviews, timelines, supported deductions and a consistent resolution. The case archive filters by crime category and indicates local progress or the final score.
+
+### Investigation features
+- 43 evidence records across the six cases, 19 fictional suspects, and 58 scripted interview questions.
+- Interactive inspection, retained CCTV frame records where applicable, case chronology and evidence connection board.
+- Private detective notebook, per-case browser persistence, resume and replay.
+- Accusation with suspect, motive, method and exactly three supporting exhibits.
+- Score out of 100, case resolution and explanation of the key deductions.
+- Six original illustrated locations and a responsive dark/antique-gold interface.
+- AI-generated, fictional CCTV recreation for Cases 001 and 004 with native playback controls. The written retained records remain the source of exact clue details.
 
 ## Technical structure
-- `index.html`, `styles.css`, `app.js`: responsive archive and case entry.
-- `investigate.html`, `investigation.css`, `investigation.js`: investigation UI.
-- `cases/missing-negative.js`: authored case content and solution.
-- `investigation-core.js`: pure, reusable progress normalization and scoring.
-- `assets/vale-archive.webp`: generated fictional location artwork.
-- `tests/core.test.js`: case consistency, scoring and normalization tests.
+- `index.html`, `styles.css`, `app.js`: responsive case archive and entry.
+- `investigate.html`, `investigation.css`, `investigation.js`: reusable investigation UI.
+- `cases/collection.js`, `cases/missing-negative.js`: authored case catalog, case data and resolutions.
+- `investigation-core.js`: pure progress normalization and scoring.
+- `assets/`: original fictional location artwork and CCTV media.
+- `tests/`: scoring, case consistency, media references and simulated UI interaction tests.
 
-Run the automated tests with Node.js 18 or later:
+Run automated tests (Node.js 18 or later):
 
 ```sh
-node --test tests/core.test.js
+node --test tests/*.test.js
 ```
 
 ## Current limitations and next milestones
-This release implements a local solo investigation. Progress lives in the browser rather than a database. Evidence records and CCTV frames are presented as authored transcripts; actual in-world photographs, full-motion footage and suspect portraits are a future asset pass. The answer is bundled in client-side case data, so this is not a tamper-resistant competitive game.
 
-1. Build authenticated server-side case delivery and solution validation, with a database for progression.
-2. Implement private multiplayer rooms, invitation codes, server-authoritative synchronized evidence, collaborative deductions and host progression.
-3. Expand the case library, add case administration, and develop rich visual evidence assets.
-4. Add deployment, security, accessibility and end-to-end coverage.
+This is a local-browser solo release. All case answers are included in client-side data; it is not a tamper-resistant competitive game. Progress is per browser/device and not synchronized. CCTV videos are AI-generated fictional recreations rather than actual surveillance recordings. Retained record descriptions remain available for precise clues, and not every case has moving footage yet. The homicide case describes fictional death without graphic detail.
+
+Multiplayer is deliberately deferred until the project owner and developer plan the room, hosting, database and synchronization architecture together. Account progression, actual suspect portraits, more visual evidence, and real-browser/device verification remain future work.
 
 © 2026 BLACKVAULT STUDIOS
