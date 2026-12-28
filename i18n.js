@@ -131,7 +131,7 @@
     });
     d.querySelectorAll("a[href]").forEach(el=>{
       const href=el.getAttribute("href");
-      if(href.startsWith("index.html")||href.startsWith("investigate.html")||href.startsWith("multiplayer.html"))el.href=api.url(href);
+      if(href.startsWith("index.html")||href.startsWith("investigate.html")||href.startsWith("multiplayer.html")||href.startsWith("field.html"))el.href=api.url(href);
     });
     if(api.isArabic && !d.body.classList.contains("investigation-body"))d.title="BLACKVAULT — لكل سر حكاية";
     return api;

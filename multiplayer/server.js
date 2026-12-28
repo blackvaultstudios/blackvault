@@ -33,12 +33,12 @@ function createServer({roomFile=null}={}){
      if(rooms.size>=100)return json(res,503,{error:"capacity"});
      const a=await read(req);if(!a||typeof a!=="object")return json(res,400,{error:"invalid"});
      let code;do{code=crypto.randomBytes(5).toString("hex").toUpperCase()}while(rooms.has(code));
-     const {room,token}=game.create(a.caseId,a.name,code);rooms.set(code,room);persist();return json(res,201,{token,room:game.view(room,token)});
+     const {room,token}=game.create(a.caseId,a.name,code,a.mode);rooms.set(code,room);persist();return json(res,201,{token,room:game.view(room,token)});
     }
     const match=url.pathname.match(/^\/api\/rooms\/([A-Fa-f0-9]{10})(?:\/(join|action))?$/);
     if(!match)return json(res,404,{error:"not_found"});
     const room=rooms.get(match[1].toUpperCase());if(!room)return json(res,404,{error:"not_found"});
-    if(req.method==="POST"&&match[2]==="join"){const a=await read(req);const token=game.join(room,a?.name);persist();return json(res,200,{token,room:game.view(room,token)})}
+    if(req.method==="POST"&&match[2]==="join"){const a=await read(req);const token=game.join(room,a?.name,a?.mode);persist();return json(res,200,{token,room:game.view(room,token)})}
     const token=String(req.headers.authorization||"").replace(/^Bearer /,"");
     if(req.method==="GET"&&!match[2])return json(res,200,{room:game.view(room,token)});
     if(req.method==="POST"&&match[2]==="action"){const a=await read(req);const result=game.act(room,token,a);if(!room.players.length)rooms.delete(room.code);persist();return json(res,200,result)}
@@ -46,7 +46,7 @@ function createServer({roomFile=null}={}){
    }
    if(!["GET","HEAD"].includes(req.method)){res.writeHead(405);return res.end()}
    const name=url.pathname==="/"?"index.html":decodeURIComponent(url.pathname.slice(1));
-   const allowed=/^(?:index\.html|investigate\.html|multiplayer\.html|(?:app|i18n|investigation|investigation-core|multiplayer-client)\.js|(?:styles|investigation|multiplayer)\.css|cases\/[a-z-]+\.js|assets\/[a-zA-Z0-9_.-]+\.(?:webp|mp4|png))$/;
+   const allowed=/^(?:index\.html|investigate\.html|multiplayer\.html|field\.html|(?:field-core|field-client|app|i18n|investigation|investigation-core|multiplayer-client)\.js|(?:styles|investigation|multiplayer|field)\.css|cases\/[a-z-]+\.js|assets\/[a-zA-Z0-9_.-]+\.(?:webp|mp4|png))$/;
    if(!allowed.test(name)){res.writeHead(404);return res.end("Not found")}
    const filename=path.join(root,name),stat=await fs.promises.stat(filename).catch(()=>null);
    if(!stat?.isFile()){res.writeHead(404);return res.end("Not found")}

@@ -1,21 +1,22 @@
 "use strict";
 const cases=require("../cases/collection"),core=require("../investigation-core"),lab=require("../cases/forensics"),written=require("../cases/written-answers");
-const advanced=require("../cases/advanced");
+const advanced=require("../cases/advanced"),field=require("../field-core");
 const crypto=require("node:crypto");
 const stages=core.checkpointStages;
 const key=()=>crypto.randomBytes(32).toString("hex");
 const cleanName=s=>String(s??"").trim().slice(0,40);
 function fault(code){throw Object.assign(new Error(code),{code})}
-function create(caseId,name,code){
+function create(caseId,name,code,mode="classic"){
  if(!Object.hasOwn(cases,caseId)||!cleanName(name))fault("invalid");
- const player={id:crypto.randomUUID(),name:cleanName(name),token:key()};
- return {room:{code,caseId,host:player.id,players:[player],state:core.initial(cases[caseId]),revision:0,attempts:0,updated:Date.now(),messages:[],report:null},token:player.token};
+ const player={id:crypto.randomUUID(),name:cleanName(name),token:key(),...(mode==="field"?{role:"field"}:{})};
+ return {room:{code,caseId,host:player.id,players:[player],state:core.initial(cases[caseId]),revision:0,attempts:0,updated:Date.now(),messages:[],report:null,...(mode==="field"?{mode:"field",field:field.initial(cases[caseId])}:{})},token:player.token};
 }
-function join(room,name){
- if(room.state.result||room.players.length===0)fault("closed");
+function join(room,name,mode="classic"){
+ if((room.mode||"classic")!==mode)fault("mode");
+ if(room.state.result||room.field?.result||room.players.length===0)fault("closed");
  if(room.players.length>=6)fault("full");
  if(!cleanName(name))fault("invalid");
- const player={id:crypto.randomUUID(),name:cleanName(name),token:key()};
+ const player={id:crypto.randomUUID(),name:cleanName(name),token:key(),...(room.mode==="field"?{role:field.roleFor(room.players)}:{})};
  room.players.push(player);room.revision++;room.updated=Date.now();return player.token;
 }
 function migrate(room){
@@ -25,7 +26,7 @@ function migrate(room){
 function member(room,token){const p=room.players.find(p=>p.token===token);if(!p)fault("unauthorized");return p}
 function view(room,token){
  const p=member(room,token);
- return {code:room.code,caseId:room.caseId,self:p.id,host:room.host,players:room.players.map(({id,name})=>({id,name})),state:room.state,revision:room.revision,attempts:room.attempts,messages:room.messages,report:room.report};
+ return {code:room.code,caseId:room.caseId,self:p.id,host:room.host,players:room.players.map(({id,name,role})=>({id,name,...(role?{role}:{})})),...(room.mode==="field"?{mode:"field",field:room.field}:{}),state:room.state,revision:room.revision,attempts:room.attempts,messages:room.messages,report:room.report};
 }
 function act(room,token,a){
  const player=member(room,token);
@@ -42,6 +43,10 @@ function act(room,token,a){
  }else if(a.type==="chat"){
   const text=String(a.text??"").trim();if(!text||text.length>500)fault("invalid");
   room.messages.push({id:crypto.randomUUID(),name:player.name,text});room.messages=room.messages.slice(-100);
+ }else if(room.mode==="field"){
+  if(!a.type.startsWith("field:"))fault("invalid");
+  if(a.type==="field:report"&&a.revision!==room.revision)fault("stale");
+  outcome=field.act(c,room.field,{...a,type:a.type.slice(6)},{players:room.players,self:player.id,host:room.host});
  }else{
   if(s.result)fault("closed");
   // Idempotent discoveries can merge; ordering/verification and reports require the latest state.

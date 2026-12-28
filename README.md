@@ -3,6 +3,34 @@
 **Every secret has a story.**  
 A cinematic detective-game platform by BLACKVAULT STUDIOS.
 
+## V9 — Field Mode (separate test deployment)
+
+The default case cards now open the optional **open investigation** mode.
+The original guided solo games and room mode remain available and keep their
+existing progress/checkpoint data. Field Mode uses a separate versioned save
+key and separate multiplayer room type. It does not force players to complete
+all evidence or interviews in order. Investigate a scene, file records to unlock
+leads, search an archive by a recovered reference, inspect CCTV and forensic
+scans, challenge statements with exhibit codes, and build a pinboard before
+submitting a written final accusation.
+
+All six cases are supported in English and Arabic. There are 19 individually
+assigned fictional AI-generated portraits, case-specific lead dependencies,
+six archive search tasks and twelve authored follow-up replies. Multiplayer
+roles are assigned as field detective, digital analyst and interrogator;
+specialists control access to their assigned sources until those records are
+filed and shared. If no player holds a particular role, teammates can cover it.
+The host alone submits the final report. The game uses deterministic checks,
+not an AI conversation model. The CCTV reconstructions and record details
+remain fictional. Field scoring rewards the culprit, motive, method, proof,
+connections and confronted statements; failed exploration does not lower it.
+
+Run `node --test tests/*.test.js` (56 passing in development) for all six field
+lead chains, archive searches, challenges, score calculation, room roles,
+and the original guided-mode regressions. The optional Cloudflare preview
+is separate from the main site. No production publication is authorized.
+Physical-phone and full real-browser Field Mode testing are still pending.
+
 ## V8 development branch — separate test Worker only
 
 This branch started with a **free local-network multiplayer** version and written

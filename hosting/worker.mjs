@@ -67,7 +67,7 @@ export class Room {
    if(room&&Date.now()-room.updated>DAY){await this.ctx.storage.deleteAll();room=null}
    if(action==="/create"){
     if(room)return json({error:"exists"},409);
-    const created=game.create(body?.caseId,body?.name,req.headers.get("X-Room-Code"));
+    const created=game.create(body?.caseId,body?.name,req.headers.get("X-Room-Code"),body?.mode);
     await this.ctx.storage.put("room",created.room);
     await this.ctx.storage.setAlarm(Date.now()+DAY);
     return json({token:created.token,room:game.view(created.room,created.token)},201);
@@ -76,7 +76,7 @@ export class Room {
    const oldRevision=room.revision;game.migrate(room);
    const token=(req.headers.get("Authorization")||"").replace(/^Bearer /,"");
    if(action==="/join"){
-    const newToken=game.join(room,body?.name);
+    const newToken=game.join(room,body?.name,body?.mode);
     await this.ctx.storage.put("room",room);return json({token:newToken,room:game.view(room,newToken)});
    }
    if(action==="/view"){
