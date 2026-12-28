@@ -29,7 +29,13 @@ Run `node --test tests/*.test.js` (56 passing in development) for all six field
 lead chains, archive searches, challenges, score calculation, room roles,
 and the original guided-mode regressions. The optional Cloudflare preview
 is separate from the main site. No production publication is authorized.
-Physical-phone and full real-browser Field Mode testing are still pending.
+The deployed preview was verified in real Chrome: scene hotspots, portraits,
+lead unlock, incorrect and correct archive queries, confrontation replies,
+CCTV playback, board connections, and three distinct online specialist roles
+with shared English/Arabic chat and persisted room progress. Physical-phone
+and full end-to-end browser scoring verification remain pending. The optional
+`node tests/browser-field.cjs` mobile regression requires a working Chromium
+binary; the local launcher lacks its underlying executable.
 
 ## V8 development branch — separate test Worker only
 

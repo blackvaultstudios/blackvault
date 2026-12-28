@@ -5,3 +5,5 @@
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 .terminal{background:#111c15;border-color:#52725a;box-shadow:inset 0 0 35px #1c352040}.terminal .kicker{color:#9acda7}.terminal input{font-family:ui-monospace,monospace;letter-spacing:.04em;border-color:#52725a}.terminal .record{width:100%}.terminal h2{color:#c8e2cc}
+
+.board{position:relative;gap:20px}.board-threads{position:absolute;inset:0;pointer-events:none;z-index:2;max-width:100%}.pin{z-index:1}.board .pin:focus-visible{z-index:3}
