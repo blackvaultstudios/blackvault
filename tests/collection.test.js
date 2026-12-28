@@ -49,11 +49,13 @@ for(const c of Object.values(cases)){
   });
 }
 // Exercise real UI event handlers in a lightweight DOM double. This is not a visual browser run.
-function mockRun(c,store){
+function mockRun(c,store,lang="en"){
   const elements=new Map();
   const element=id=>{if(!elements.has(id))elements.set(id,{id,textContent:"",innerHTML:"",value:"",style:{},handlers:{},classList:{add(){},remove(){},toggle(){}},addEventListener(type,fn){this.handlers[type]=fn},setAttribute(){},focus(){},scrollIntoView(){},querySelectorAll(){return []},showModal(){this.open=true},close(){this.open=false}});return elements.get(id)};
   let f;
-  const win={BlackvaultCases:cases,BlackvaultCore:core,scrollTo(){}};
+  const locale=require("../i18n").create(lang);
+  locale.url=x=>x; locale.localizeCase=c=>lang==="ar"?require("../cases/ar").localize(c):c;
+  const win={BlackvaultCases:cases,BlackvaultCore:core,BlackvaultI18n:locale,scrollTo(){}};
   const ctx={window:win,document:{getElementById:element,querySelectorAll(){return[]}},location:{search:"?case="+c.id,replace(){throw Error("Unexpected redirect")}},URLSearchParams,innerWidth:1200,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},setTimeout(){},clearTimeout(){},FormData:class{constructor(){this.v=f}get(k){return this.v[k]}getAll(k){return this.v[k]}}};
   vm.runInNewContext(ui,ctx);
   const click=(action,dataset={})=>element("investigationPanel").handlers.click({target:{closest(){return {dataset:{action,...dataset}}}}});
@@ -106,4 +108,65 @@ test("all six case routes run through interactive handlers and keep independent 
   assert.equal(store.size,6);
   const w=mockRun(cases["last-train"],store);w.element("resetCase").handlers.click();w.element("acceptConfirm").handlers.click();
   assert.equal(w.state().result,null);assert.equal(JSON.parse(store.get("blackvault:002:v1")).result.score,100);
+});
+
+test("Arabic translation is complete for all case content and preserves scoring identifiers",()=>{
+  const ar=require("../cases/ar"), arabic=/[\u0600-\u06ff]/;
+  const translated=x=>assert.match(x,arabic);
+  for(const c of Object.values(cases)){
+    const a=ar.localize(c), raw=ar.translations[c.id];
+    [a.title,a.location,a.briefing,a.objective,a.category,a.difficulty,a.duration,a.summary,a.solution.explanation].forEach(translated);
+    assert.equal(a.id,c.id);assert.equal(a.number,c.number);
+    assert.deepEqual(a.timelineStart,c.timelineStart);
+    assert.equal(Object.keys(raw.evidence).length,c.evidence.length);
+    assert.equal(Object.keys(raw.suspects).length,c.suspects.length);
+    assert.equal(raw.timeline.length,c.timeline.length);
+    assert.equal(raw.links.length,c.links.length);
+    for(const [i,e] of a.evidence.entries()){
+      const o=c.evidence[i];
+      for(const k of ["id","type","code","video"])assert.equal(e[k],o[k]);
+      [e.title,e.source,e.summary,e.detail,e.finding].forEach(translated);
+      if(o.frames){assert.equal(raw.evidence[e.id][5].length,o.frames.length);e.frames.forEach((f,j)=>{assert.equal(f.time,o.frames[j].time);translated(f.caption)})}
+      if(o.video)translated(e.videoCaption);
+    }
+    for(const [i,s] of a.suspects.entries()){
+      const o=c.suspects[i];assert.equal(s.id,o.id);
+      assert.equal(raw.suspects[s.id][4].length,o.questions.length);
+      [s.name,s.role,s.motive,s.alibi].forEach(translated);
+      s.questions.forEach(q=>{translated(q.q);translated(q.a)});
+    }
+    a.timeline.forEach((t,i)=>{translated(t.label);for(const k of ["id","time","evidence"])assert.equal(t[k],c.timeline[i][k]);});
+    a.links.forEach((l,i)=>{translated(l.reason);assert.equal(l.a,c.links[i].a);assert.equal(l.b,c.links[i].b);});
+    for(const k of ["motive","method"]){assert.equal(raw[k].length,c.answers[k].length);a.answers[k].forEach(([id,label],i)=>{assert.equal(id,c.answers[k][i][0]);translated(label)})}
+    const s=complete(c), correct=answers(c);
+    assert.deepEqual(core.grade(a,s,correct),core.grade(c,s,correct));
+  }
+});
+test("language switch preserves evidence, questions, notes and results across all six cases",()=>{
+  const ar=require("../cases/ar");
+  for(const c of Object.values(cases)){
+    const store=new Map(), en=mockRun(c,store);
+    en.nav("evidence");en.click("inspect",{id:c.evidence[0].id});en.click("collect",{id:c.evidence[0].id});
+    en.element("notes").value="ملاحظة خاصة";en.element("notes").handlers.input();
+    const before=en.state(), localized=mockRun(c,store,"ar");
+    assert.deepEqual(localized.state(),before);
+    assert.equal(localized.element("caseHeaderTitle").textContent,ar.localize(c).title);
+    assert.match(localized.element("investigationPanel").innerHTML,/كيف تحل هذه القضية/);
+    localized.nav("evidence");assert.match(localized.element("investigationPanel").innerHTML,/التالي: استجواب المشتبه بهم/);
+    for(const e of c.evidence){
+      localized.click("inspect",{id:e.id});
+      if(e.frames)for(let i=1;i<e.frames.length;i++)localized.click("frame",{delta:"1"});
+      localized.click("collect",{id:e.id});localized.click("close-evidence");
+    }
+    localized.nav("suspects");
+    for(const s of c.suspects){localized.click("suspect",{id:s.id});s.questions.forEach((_,i)=>localized.click("ask",{id:s.id,question:String(i)}));localized.click("close-suspect")}
+    localized.nav("timeline");assert.match(localized.element("investigationPanel").innerHTML,/أعد ترتيب الأحداث/);
+    for(let i=0;i<c.timeline.length;i++){let j=localized.state().timeline.indexOf(c.timeline[i].id);while(j>i){localized.click("move",{index:String(j),delta:"-1"});j--}}
+    localized.nav("board");assert.match(localized.element("investigationPanel").innerHTML,/اربط الأدلة/);
+    for(const l of c.links){localized.element("linkA").value=l.a;localized.element("linkB").value=l.b;localized.submit("boardForm")}
+    localized.nav("accuse");assert.match(localized.element("investigationPanel").innerHTML,/من المسؤول/);
+    localized.setAnswers(answers(c));localized.submit("accusationForm");localized.element("acceptConfirm").handlers.click();
+    assert.equal(localized.state().result.score,100);assert.match(localized.element("investigationPanel").innerHTML,/تم حل القضية/);
+    const back=mockRun(c,store);assert.equal(back.state().result.score,100);assert.equal(back.element("notes").value,"ملاحظة خاصة");assert.match(back.element("investigationPanel").innerHTML,/Case solved/);
+  }
 });

@@ -7,6 +7,10 @@ A cinematic detective-game platform by BLACKVAULT STUDIOS.
 
 Open `index.html` in a modern browser (or serve the project through a static HTTP server), select any case, and begin the investigation. No build step or registration is needed.
 
+## Language
+
+Use the English / العربية switch on the home page or during a case. Arabic includes the six full cases, evidence, interviews, CCTV descriptions, answers, scoring and right-to-left layout. Language preference and case progress are stored separately, so switching languages preserves completed actions and notes. Footage itself is unchanged.
+
 ## Case archive
 
 | Case | Category | Difficulty |

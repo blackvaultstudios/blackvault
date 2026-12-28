@@ -1,0 +1,70 @@
+/* Shared language preference, interpolation and right-to-left layout. */
+(function(root,factory){
+  const api=factory();
+  if(typeof module==="object")module.exports=api;
+  else root.BlackvaultI18n=api.init(root);
+})(typeof globalThis!=="undefined"?globalThis:this,function(){
+  const ar={
+    "Case {n}":"القضية {n}","Case {n} — BLACKVAULT":"القضية {n} — BLACKVAULT","{title} — BLACKVAULT Investigation":"{title} — تحقيق BLACKVAULT",
+    "Progress saved on this device":"تم حفظ تقدمك على هذا الجهاز","Storage unavailable — progress lasts until exit":"التخزين غير متاح — سيُحفظ تقدمك حتى مغادرة الصفحة فقط",
+    "{n} / {total} evidence inspected":"تم فحص {n} من {total} أدلة","CASE CLOSED":"القضية مغلقة","INVESTIGATION OPEN":"التحقيق جارٍ",
+    "Next: interview suspects":"التالي: استجواب المشتبه بهم","Next: order the timeline":"التالي: ترتيب الأحداث","Next: connect clues":"التالي: ربط الأدلة","Next: submit your answer":"التالي: تقديم إجابتك",
+    "You can come back to inspect more clues anytime.":"يمكنك العودة لفحص المزيد من الأدلة في أي وقت.","Compare answers with your evidence. You can return anytime.":"قارن الإجابات بأدلتك. يمكنك العودة في أي وقت.","Use the arrows to put events in time order.":"استخدم الأسهم لترتيب الأحداث زمنياً.","When your theory is ready, submit your answer.":"عندما تصبح استنتاجاتك جاهزة، قدّم إجابتك.",
+    "CASE BRIEF / BV-{n}":"ملخص القضية / BV-{n}","Solo investigation":"تحقيق فردي","ACTIVE FILE":"قضية مفتوحة","CASE LOCATION":"موقع القضية",
+    "Incident report":"تقرير الحادثة","Investigation objective":"هدف التحقيق","How to solve this case":"كيف تحل هذه القضية؟","Inspect all {n} pieces of evidence.":"افحص جميع الأدلة وعددها {n}.","Interview the {n} suspects.":"استجوب جميع المشتبه بهم وعددهم {n}.","Put events in chronological order.":"رتّب الأحداث زمنياً.","Connect clues that support the same conclusion.":"اربط الأدلة التي تدعم الاستنتاج نفسه.","Choose the culprit, motive, method and three supporting clues.":"اختر المسؤول والدافع والطريقة وثلاثة أدلة تدعم إجابتك.","You can revisit any step before submitting your answer.":"يمكنك العودة إلى أي خطوة قبل تقديم إجابتك.",
+    "Review result":"عرض النتيجة","Start: inspect evidence":"ابدأ: افحص الأدلة","View suspects":"عرض المشتبه بهم",
+    "EVIDENCE ARCHIVE":"أرشيف الأدلة","Examine the records":"افحص الأدلة","Open a clue, read it and tap Mark inspected. For CCTV, review each frame using Next.":"افتح الدليل واقرأه ثم اضغط «تم الفحص». راجع كل لقطات كاميرات المراقبة باستخدام زر «التالي».","{n} / {total} COLLECTED":"تم جمع {n} من {total}",
+    "Selected evidence":"الدليل المحدد","← All evidence":"كل الأدلة ←","Fictional CCTV reconstruction":"إعادة تصوير خيالية لكاميرا المراقبة","Your browser does not support video playback.":"متصفحك لا يدعم تشغيل الفيديو.",
+    "CCTV / {time} / RETAINED FRAME":"كاميرا مراقبة / {time} / لقطة محفوظة","ARCHIVE TRANSCRIPT · FRAME {n} OF {total}":"وصف الأرشيف · اللقطة {n} من {total}","← Previous":"السابق →","Next →":"التالي ←","{n} / {total} reviewed":"تمت مراجعة {n} من {total}",
+    "Recorded observation:":"الملاحظة المسجلة:","Back to evidence list":"العودة إلى قائمة الأدلة","Mark inspected":"تم الفحص","Evidence filters":"تصفية الأدلة","✓ INSPECTED":"✓ تم الفحص","UNREVIEWED":"لم يُفحص بعد","Open clue →":"افتح الدليل ←",
+    "All":"الكل","Document":"وثيقة","Photograph":"صورة","CCTV":"كاميرا مراقبة","Statement":"إفادة",
+    "INTERROGATION ROOM":"غرفة الاستجواب","Question the suspects":"استجوب المشتبه بهم","Choose a suspect, then tap each question to reveal their answer. Compare their story with your clues.":"اختر مشتبهاً به، ثم اضغط على كل سؤال لعرض إجابته. قارن روايته بالأدلة.","{n} / {total} QUESTIONS":"{n} من {total} أسئلة","← All suspects":"كل المشتبه بهم ←","Possible motive:":"الدافع المحتمل:","Claimed alibi:":"مكان الوجود بحسب روايته:","RECORDED RESPONSE":"الإجابة المسجلة","{n} / {total} questions completed":"تم طرح {n} من {total} أسئلة","Interview suspect →":"استجوب المشتبه به ←",
+    "CHRONOLOGY":"التسلسل الزمني","Reconstruct the sequence":"أعد ترتيب الأحداث","Use ↑ and ↓ to arrange events from earliest to latest. Inspect evidence to reveal missing times.":"استخدم السهمين ↑ و↓ لترتيب الأحداث من الأقدم إلى الأحدث. افحص الأدلة لكشف الأوقات المجهولة.","TIME UNKNOWN — INSPECT {code}":"الوقت مجهول — افحص الدليل {code}","Move {event} earlier":"حرّك الحدث إلى وقت أسبق: {event}","Move {event} later":"حرّك الحدث إلى وقت لاحق: {event}","Your sequence is saved automatically. It will be assessed when you close the case.":"يُحفظ ترتيبك تلقائياً ويُقيّم عند إغلاق القضية.",
+    "DEDUCTION BOARD":"لوحة الاستنتاجات","Connect the evidence":"اربط الأدلة","Choose two inspected clues that support the same fact, then connect them.":"اختر دليلين سبق فحصهما يدعمان الحقيقة نفسها، ثم اربطهما.","{n} CONNECTIONS":"عدد الروابط: {n}","Inspect at least two evidence items to create your first link.":"افحص دليلين على الأقل لإنشاء أول رابط.","Open evidence archive":"افتح أرشيف الأدلة","Create a connection":"أنشئ رابطاً","First clue":"الدليل الأول","Second clue":"الدليل الثاني","Choose a clue":"اختر دليلاً","Choose another clue":"اختر دليلاً آخر","Connect clues":"اربط الأدلة","Saved connections":"الروابط المحفوظة","Remove":"إزالة","No connections yet.":"لا توجد روابط بعد.",
+    "Correct suspect, motive and method":"المسؤول والدافع والطريقة الصحيحة","Evidence collected":"الأدلة التي جُمعت","Interviews conducted":"الاستجوابات","Timeline accuracy":"دقة التسلسل الزمني","Valid evidence connections":"الروابط الصحيحة بين الأدلة","Supporting exhibits":"الأدلة الداعمة",
+    "CASE RESOLUTION":"حل القضية","Case solved":"تم حل القضية","Case closed — theory incomplete":"أُغلقت القضية — الاستنتاج غير مكتمل","Your conclusion has been assessed against the complete investigation.":"تم تقييم استنتاجك بناءً على التحقيق الكامل.","The truth has been uncovered.":"لقد كشفت الحقيقة.","Some parts of your theory were incorrect.":"بعض أجزاء استنتاجك غير صحيحة.","Investigation breakdown":"تفاصيل تقييم التحقيق","Your theory":"استنتاجك","Suspect:":"المسؤول:","Motive:":"الدافع:","Method:":"الطريقة:","Correct":"صحيح","Incorrect":"خطأ","Key deductions":"أهم الاستنتاجات","RETURN TO CASE LIBRARY":"العودة إلى قائمة القضايا","Replay case":"أعد لعب القضية",
+    "FINAL REPORT":"التقرير النهائي","Make your accusation":"قدّم اتهامك النهائي","Choose who did it, why, how, and three clues that prove your answer. Your score and the solution appear after you submit.":"اختر من فعل ذلك، ولماذا وكيف، وثلاثة أدلة تثبت إجابتك. ستظهر نتيجتك والحل بعد الإرسال.","1. Who did it?":"1. من المسؤول؟","2. Why did they do it?":"2. ما الدافع؟","3. How did they do it?":"3. كيف حدث ذلك؟","4. Choose exactly three supporting clues":"4. اختر ثلاثة أدلة داعمة بالضبط","Inspect evidence before submitting.":"افحص الأدلة قبل تقديم الإجابة.","{n} / 3 selected":"تم اختيار {n} من 3","Submit answer →":"قدّم إجابتك ←",
+    "Restart investigation?":"هل تريد إعادة التحقيق؟","This will erase the current case progress and notebook.":"سيؤدي ذلك إلى مسح تقدمك الحالي وملاحظاتك في هذه القضية.","New investigation started":"بدأ تحقيق جديد","Evidence added to case file":"أُضيف الدليل إلى ملف القضية","Choose exactly three exhibits":"اختر ثلاثة أدلة بالضبط","Choose two different exhibits":"اختر دليلين مختلفين","Connection already recorded":"هذا الرابط مسجل مسبقاً","Connection added":"تمت إضافة الرابط","Select exactly three supporting exhibits":"اختر ثلاثة أدلة داعمة بالضبط","Close this investigation?":"هل تريد إغلاق التحقيق؟","Your report will be graded and the solution revealed. To try again, restart the case.":"سيُقيّم تقريرك ويُكشف الحل. لإعادة المحاولة، أعد بدء القضية.","Select valid answers and three inspected evidence items.":"اختر إجابات صحيحة من القائمة وثلاثة أدلة سبق فحصها.",
+    "Not started":"لم تبدأ بعد","Result: {n}/100":"النتيجة: {n}/100","{n}/{total} clues inspected":"تم فحص {n} من {total} أدلة","Review result →":"عرض النتيجة ←","Continue case →":"متابعة القضية ←","Play case →":"العب القضية ←","Start here":"ابدأ هنا","Theft":"سرقة","Murder":"جريمة قتل","Fraud":"احتيال",
+    "All cases":"كل القضايا","Briefing":"الملخص","Evidence":"الأدلة","Suspects":"المشتبه بهم","Timeline":"التسلسل الزمني","Submit answer":"قدّم إجابتك","Notebook":"دفتر الملاحظات","Language":"اللغة"
+  };
+  function create(lang){
+    const isArabic=lang==="ar";
+    const t=(key,values={})=>{
+      const str=(isArabic?ar[key]:null)||key;
+      return str.replace(/\{(\w+)\}/g,(match,id)=>Object.hasOwn(values,id)?String(values[id]):match);
+    };
+    return {lang:isArabic?"ar":"en",isArabic,t};
+  }
+  function init(w){
+    let stored;
+    try{stored=w.localStorage.getItem("blackvault:language")}catch{}
+    const explicit=new URLSearchParams(w.location.search).get("lang");
+    const api=create(["ar","en"].includes(explicit)?explicit:stored);
+    try{w.localStorage.setItem("blackvault:language",api.lang)}catch{}
+    const d=w.document;
+    d.documentElement.lang=api.lang;d.documentElement.dir=api.isArabic?"rtl":"ltr";
+    api.url=(href,lang=api.lang)=>{const u=new URL(href,w.location.href);u.searchParams.set("lang",lang);return u.href;};
+    api.localizeCase=c=>api.isArabic?w.BlackvaultArabic.localize(c):c;
+    if(api.isArabic){
+      d.querySelectorAll("[data-ar]").forEach(el=>el.textContent=el.dataset.ar);
+      d.querySelectorAll("[data-ar-html]").forEach(el=>el.innerHTML=el.dataset.arHtml);
+      d.querySelectorAll("[data-ar-label]").forEach(el=>el.setAttribute("aria-label",el.dataset.arLabel));
+      d.querySelectorAll("[data-ar-placeholder]").forEach(el=>el.setAttribute("placeholder",el.dataset.arPlaceholder));
+      d.querySelectorAll("[data-ar-content]").forEach(el=>el.setAttribute("content",el.dataset.arContent));
+    }
+    d.querySelectorAll(".language-switch").forEach(el=>{
+      el.textContent=api.isArabic?"English":"العربية";
+      el.lang=api.isArabic?"en":"ar";el.dir=api.isArabic?"ltr":"rtl";
+      el.setAttribute("aria-label",api.isArabic?"Switch to English":"التبديل إلى العربية");
+      el.href=api.url(w.location.href,api.isArabic?"en":"ar");
+    });
+    d.querySelectorAll("a[href]").forEach(el=>{
+      const href=el.getAttribute("href");
+      if(href.startsWith("index.html")||href.startsWith("investigate.html"))el.href=api.url(href);
+    });
+    if(api.isArabic && !d.body.classList.contains("investigation-body"))d.title="BLACKVAULT — لكل سر حكاية";
+    return api;
+  }
+  return {create,init,ar};
+});
