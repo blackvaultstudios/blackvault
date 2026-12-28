@@ -6,6 +6,7 @@ const vm=require("node:vm");
 const cases=require("../cases/collection");
 const core=require("../investigation-core");
 const checkpoints=require("../cases/checkpoints");
+const lab=require("../cases/forensics");
 const root=path.join(__dirname,"..");
 const file=name=>fs.readFileSync(path.join(root,name),"utf8");
 const html=file("index.html"), ui=file("investigation.js");
@@ -56,7 +57,7 @@ function mockRun(c,store,lang="en"){
   let f;
   const locale=require("../i18n").create(lang);
   locale.url=x=>x; locale.localizeCase=c=>lang==="ar"?require("../cases/ar").localize(c):c;
-  const win={BlackvaultCases:cases,BlackvaultCore:core,BlackvaultI18n:locale,BlackvaultCheckpoints:checkpoints,scrollTo(){}};
+  const win={BlackvaultCases:cases,BlackvaultCore:core,BlackvaultI18n:locale,BlackvaultCheckpoints:checkpoints,BlackvaultForensics:lab,scrollTo(){}};
   const ctx={window:win,document:{getElementById:element,querySelectorAll(){return[]}},location:{search:"?case="+c.id,replace(){throw Error("Unexpected redirect")}},URLSearchParams,innerWidth:1200,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},setTimeout(){},clearTimeout(){},FormData:class{constructor(){this.v=f}get(k){return this.v[k]}getAll(k){return this.v[k]}}};
   vm.runInNewContext(ui,ctx);
   const click=(action,dataset={})=>element("investigationPanel").handlers.click({target:{closest(){return {dataset:{action,...dataset}}}}});
@@ -81,6 +82,16 @@ test("all six case routes run through interactive handlers and keep independent 
       w.click("inspect",{id:e.id});
       if(e.video)assert.match(w.element("investigationPanel").innerHTML,/<video/);
       if(e.frames)for(let i=1;i<e.frames.length;i++)w.click("frame",{delta:"1"});
+      const group=lab.exhibit(c.id,e.id);
+      if(group){
+        assert.match(w.element("investigationPanel").innerHTML,/Forensic laboratory/);
+        w.click("collect",{id:e.id});assert.ok(!w.state().discovered.includes(e.id));
+        w.setAnswers({labAnswer:group.values.find(x=>x!==group.correct)});w.submit("labForm");
+        assert.match(w.element("investigationPanel").innerHTML,/Comparison not verified/);
+        assert.ok(!w.state().forensics.includes(e.id));assert.doesNotMatch(w.element("investigationPanel").innerHTML,/Consistent with/);
+        w.setAnswers({labAnswer:group.correct});w.submit("labForm");
+        assert.match(w.element("investigationPanel").innerHTML,/Comparison verified/);assert.ok(w.state().forensics.includes(e.id));
+      }
       w.click("collect",{id:e.id});w.click("close-evidence");
     }
     assert.equal(w.state().discovered.length,c.evidence.length);
@@ -164,6 +175,8 @@ test("language switch preserves evidence, questions, notes and results across al
     for(const e of c.evidence){
       localized.click("inspect",{id:e.id});
       if(e.frames)for(let i=1;i<e.frames.length;i++)localized.click("frame",{delta:"1"});
+      const group=lab.exhibit(c.id,e.id,"ar");
+      if(group){assert.match(localized.element("investigationPanel").innerHTML,/مختبر الأدلة الجنائية/);localized.setAnswers({labAnswer:group.correct});localized.submit("labForm")}
       localized.click("collect",{id:e.id});localized.click("close-evidence");
     }
     localized.check("evidence");localized.nav("suspects");
@@ -257,6 +270,16 @@ test("wrong checkpoint attempts reveal no hints or partial answers; previous ver
     assert.ok(html().includes(escapeHtml(checkpoints.question(c.id,"brief",lang).explanation)));
     for(const e of c.evidence){
       w.click("inspect",{id:e.id});if(e.frames)for(let i=1;i<e.frames.length;i++)w.click("frame",{delta:"1"});
+      const group=lab.exhibit(c.id,e.id);
+      if(group){
+        assert.match(w.element("investigationPanel").innerHTML,/Forensic laboratory|مختبر الأدلة الجنائية/);
+        w.click("collect",{id:e.id});assert.ok(!w.state().discovered.includes(e.id));
+        w.setAnswers({labAnswer:group.values.find(x=>x!==group.correct)});w.submit("labForm");
+        assert.match(w.element("investigationPanel").innerHTML,/Comparison not verified|لم يتم التحقق من المقارنة/);
+        assert.ok(!w.state().forensics.includes(e.id));assert.doesNotMatch(w.element("investigationPanel").innerHTML,/Consistent with|يتوافق مع العينة/);
+        w.setAnswers({labAnswer:group.correct});w.submit("labForm");
+        assert.match(w.element("investigationPanel").innerHTML,/Comparison verified|تم التحقق من المقارنة/);assert.ok(w.state().forensics.includes(e.id));
+      }
       w.click("collect",{id:e.id});w.click("close-evidence");
     }
     w.check("evidence",true);noReveal("evidence");assert.deepEqual(history(),["brief"]);w.check("evidence");
@@ -281,3 +304,19 @@ test("wrong checkpoint attempts reveal no hints or partial answers; previous ver
     w.nav("brief");assert.deepEqual(history(),[]);
   }
 });
+
+ test("all forensic comparisons have distinct trace/reference scans, stable randomized order, bilingual labels and persistence",()=>{
+   let count=0;
+   for(const c of Object.values(cases)){
+     for(const [id] of Object.entries(lab.cases[c.id])){
+       const g=lab.exhibit(c.id,id),ar=lab.exhibit(c.id,id,"ar"),s=core.initial(c);
+       assert.ok(c.evidence.some(e=>e.id===id));assert.match(ar.site,/[\u0600-\u06ff]/);assert.match(ar.identity,/[\u0600-\u06ff]/);
+       const o=lab.order(c.id,id,s.choiceSeed,core);assert.deepEqual([...o].sort(),g.values);assert.deepEqual(o,lab.order(c.id,id,s.choiceSeed,core));
+       for(const r of o)assert.ok(fs.statSync(path.join(root,lab.image(g.kind,r))).size>1000);
+       assert.ok(fs.statSync(path.join(root,lab.image(g.kind,g.correct,true))).size>1000);
+       assert.equal(lab.verify(s,c.id,id,o.find(x=>x!==g.correct)),false);assert.deepEqual(s.forensics,[]);
+       assert.equal(lab.verify(s,c.id,id,g.correct),true);assert.deepEqual(core.normalize(c,s).forensics,[id]);count++;
+     }
+   }
+   assert.equal(count,11);
+ });

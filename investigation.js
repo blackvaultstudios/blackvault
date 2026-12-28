@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  const cases=window.BlackvaultCases, core=window.BlackvaultCore, i18n=window.BlackvaultI18n, tr=i18n.t, checkpoints=window.BlackvaultCheckpoints;
+  const cases=window.BlackvaultCases, core=window.BlackvaultCore, i18n=window.BlackvaultI18n, tr=i18n.t, checkpoints=window.BlackvaultCheckpoints, lab=window.BlackvaultForensics;
   const requested=new URLSearchParams(location.search).get("case")||"missing-negative";
   if(!Object.hasOwn(cases,requested)){location.replace(i18n.url("index.html#cases"));return;}
   const data=i18n.localizeCase(cases[requested]), key="blackvault:"+data.number+":v1";
@@ -12,7 +12,7 @@
   $("sidebarCaseNumber").textContent=tr("Case {n}",{n:data.number});
   $("sidebarLocation").textContent=data.location;
   let current="brief", evidenceFilter="All", activeEvidence=null, frameIndex=0, frameSeen=new Set(), activeSuspect=null, confirmAction=null, toastTimer;
-  let state=core.initial(data), feedback={};
+  let state=core.initial(data), feedback={}, labFeedback={};
   try {const raw=localStorage.getItem(key);if(raw)state=core.normalize(data,JSON.parse(raw));}catch{}
   const esc=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const ev=id=>data.evidence.find(e=>e.id===id);
@@ -49,6 +49,7 @@
     const views={brief,evidence,suspects,timeline,board,accuse};
     panel.innerHTML=checkpointHistory(historyOpen,openReviews)+views[current]()+checkpointPanel();
     if(focus){panel.focus({preventScroll:true});if(innerWidth<=650)panel.scrollIntoView({block:"start",behavior:"instant"});else window.scrollTo(0,0)}
+    if(current==="evidence"&&activeEvidence)setupCamera();
     save();
   }
   function quizOrder(stage){
@@ -110,16 +111,54 @@
   function brief(){return heading(tr("CASE BRIEF / BV-{n}",{n:data.number}),data.title,data.category+" • "+tr("Solo investigation")+" • "+data.difficulty+" • "+data.duration,state.result?"CASE CLOSED":"ACTIVE FILE")+
     '<div class="brief-visual" data-art="'+esc(data.art)+'" role="img" aria-label="'+esc(data.location)+'"><div><span>'+esc(tr("CASE LOCATION"))+'</span><strong>'+esc(data.location)+'</strong></div></div>'+
     '<section class="dossier"><h2>'+esc(tr("Incident report"))+'</h2><p>'+esc(data.briefing)+'</p><h2>'+esc(tr("Investigation objective"))+'</h2><p>'+esc(data.objective)+'</p><div class="case-guide"><h2>'+esc(tr("How to solve this case"))+'</h2><ol><li>'+esc(tr("Inspect all {n} pieces of evidence.",{n:data.evidence.length}))+'</li><li>'+esc(tr("Interview the {n} suspects.",{n:data.suspects.length}))+'</li><li>'+esc(tr("Put events in chronological order."))+'</li><li>'+esc(tr("Connect clues that support the same conclusion."))+'</li><li>'+esc(tr("Choose the culprit, motive, method and three supporting clues."))+'</li></ol><p>'+esc(tr("Verify each stage to unlock the next. You can revisit earlier stages anytime."))+'</p></div></section>'+(state.result?'<div class="brief-actions">'+button("Review result","navigate",'data-target="accuse"',"button button-gold")+'</div>':"")}
+  function labGroup(id){return lab.exhibit(data.id,id,i18n.lang)}
+  function canCollect(e){return !!e&&!state.result&&(!e.frames||frameSeen.size===e.frames.length)&&(!labGroup(e.id)||state.forensics.includes(e.id))}
+  function cameraTranscript(e){
+    const f=e.frames[frameIndex];
+    return '<h3>'+esc(tr("Retained camera records"))+'</h3><div class="cctv-screen"><div class="cam-meta">'+esc(tr("CCTV / {time} / RETAINED FRAME",{time:f.time}))+'</div><p>'+esc(f.caption)+'</p><div class="cam-meta">'+esc(tr("ARCHIVE TRANSCRIPT · FRAME {n} OF {total}",{n:frameIndex+1,total:e.frames.length}))+'</div></div><div class="frame-control">'+button("← Previous","frame",'data-delta="-1" '+(!frameIndex?"disabled":""))+'<span>'+esc(tr("{n} / {total} reviewed",{n:frameSeen.size,total:e.frames.length}))+'</span>'+button("Next →","frame",'data-delta="1" '+(frameIndex===e.frames.length-1?"disabled":""))+'</div>';
+  }
+  function cameraPlayer(e){
+    return '<section class="camera-player"><h3>'+esc(tr("Camera playback"))+'</h3><div class="camera-monitor"><video id="cctvVideo" class="evidence-video" controls playsinline preload="metadata" aria-label="'+esc(tr("Fictional CCTV reconstruction"))+'"><source src="'+esc(e.video)+'" type="video/mp4">'+esc(tr("Your browser does not support video playback."))+'</video></div><div class="camera-toolbar">'+button("Replay clip","video-replay")+button("Back 5s","video-back")+button("Forward 5s","video-forward")+'<label class="camera-speed">'+esc(tr("Playback speed"))+'<select id="cameraRate"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><output id="cameraTime" dir="ltr">0:00 / --:--</output></div><div id="cameraError" class="camera-error" hidden role="status">'+esc(tr("Video could not load. Retry or review the retained records below."))+' '+button("Retry video","video-retry")+'</div><p class="clip-caption">'+esc(e.videoCaption||tr("Fictional CCTV reconstruction"))+'</p><p class="muted">'+esc(tr("The short reconstruction and the archive records are separate: review every retained record."))+'</p></section>';
+  }
+  function getVideo(){return panel.querySelectorAll("video#cctvVideo")[0]}
+  function setupCamera(){
+    const video=getVideo();if(!video)return;
+    const fmt=n=>Number.isFinite(n)?Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0"):"--:--";
+    const update=()=>{$("cameraTime").textContent=fmt(video.currentTime)+" / "+fmt(video.duration)};
+    for(const event of ["timeupdate","loadedmetadata","durationchange","seeked"])video.addEventListener(event,update);
+    const fail=()=>{$("cameraError").hidden=false};
+    video.addEventListener("error",fail);video.querySelector("source")?.addEventListener("error",fail);
+    $("cameraRate").addEventListener("change",()=>{video.playbackRate=Number($("cameraRate").value)});
+    update();
+  }
+  function cameraAction(action){
+    const video=getVideo();if(!video)return;
+    if(action==="video-retry"){$("cameraError").hidden=true;video.load();return}
+    if(action==="video-replay"){video.currentTime=0;video.play().catch(()=>{});return}
+    if(Number.isFinite(video.duration))video.currentTime=Math.max(0,Math.min(video.duration,video.currentTime+(action==="video-back"?-5:5)));
+  }
+  function labPanel(e,group){
+    const order=lab.order(data.id,e.id,state.choiceSeed,core), done=state.forensics.includes(e.id), correctNumber=order.indexOf(group.correct)+1;
+    const kind=tr(group.kind==="finger"?"FINGERPRINT ANALYSIS":"FOOTWEAR IMPRESSION");
+    const instruction=tr(group.kind==="finger"?"Tap any image to examine it at full size. Compare the ridge flow and interruptions to the reference cards.":"Tap any image to examine it at full size. Compare the tread shapes and spacing with the reference cards.");
+    const imageButton=(src,label)=>'<button type="button" class="lab-scan" data-action="lab-zoom" data-src="'+esc(src)+'" data-label="'+esc(label)+'" aria-label="'+esc(tr("Open enlarged image")+": "+label)+'"><img src="'+esc(src)+'" alt="'+esc(label)+'" width="320" height="400" loading="lazy"><span>'+esc(label)+' <b aria-hidden="true">⤢</b></span></button>';
+    return '<section class="lab-panel"><div class="lab-header"><div><div class="eyebrow">'+esc(kind)+'</div><h3>'+esc(tr("Forensic laboratory"))+'</h3></div><span class="lab-badge">'+esc(tr("Fictional laboratory sample"))+'</span></div><p>'+esc(group.site)+'</p><p class="lab-instruction">'+esc(instruction)+'</p><div class="lab-comparison"><div class="lab-trace">'+imageButton(lab.image(group.kind,group.correct,true),tr("Questioned trace"))+'</div><div class="lab-references">'+order.map((ref,i)=>imageButton(lab.image(group.kind,ref),tr("Reference {n}",{n:String(i+1).padStart(2,"0")}))).join("")+'</div></div>'+
+      (done?'<div class="lab-result" role="status"><strong>✓ '+esc(tr("Comparison verified"))+'</strong><p>'+esc(tr("Consistent with {reference}: {identity}.",{reference:String(correctNumber).padStart(2,"0"),identity:group.identity}))+'</p><p>'+esc(tr("A compatible pattern does not prove who left it, when it was deposited, or who committed the crime."))+'</p></div>':state.result?'<p class="muted">'+esc(tr("Use the original case records alongside this fictional lab exercise."))+'</p>':'<form id="labForm"><fieldset><legend>'+esc(tr("Which reference is consistent with the trace?"))+'</legend><div class="lab-choices">'+choices("labAnswer",order.map((ref,i)=>[ref,tr("Reference {n}",{n:String(i+1).padStart(2,"0")})]))+'</div></fieldset>'+(labFeedback[e.id]?'<p class="lab-failure" role="status">'+esc(tr("Comparison not verified. Examine the images again."))+'</p>':'')+'<button type="submit" class="button button-gold">'+esc(tr("Verify comparison"))+'</button></form>')+'</section>';
+  }
   function evidence(){
     const types=["All",...new Set(data.evidence.map(e=>e.type))];
-    let html=heading("EVIDENCE ARCHIVE","Examine the records","Open a clue, read it and tap Mark inspected. For CCTV, review each frame using Next.",tr("{n} / {total} COLLECTED",{n:state.discovered.length,total:data.evidence.length}));
+    let html=heading("EVIDENCE ARCHIVE","Examine the records","Open each clue and inspect its records. Review CCTV footage and verify forensic comparisons before collecting the clue.",tr("{n} / {total} COLLECTED",{n:state.discovered.length,total:data.evidence.length}));
     if(activeEvidence){const e=ev(activeEvidence);const done=state.discovered.includes(e.id);html+='<section class="evidence-detail" aria-label="'+esc(tr("Selected evidence"))+'">'+button("← All evidence","close-evidence")+'<div class="evidence-meta" style="margin-top:18px"><span>'+esc(e.code+" / "+tr(e.type))+'</span><span>'+esc(e.source)+'</span></div><h2>'+esc(e.title)+'</h2><p>'+esc(e.summary)+'</p>';
-      if(e.frames){const f=e.frames[frameIndex];if(e.video){html+='<video class="evidence-video" controls playsinline preload="metadata" aria-label="'+esc(tr("Fictional CCTV reconstruction"))+'"><source src="'+esc(e.video)+'" type="video/mp4">'+esc(tr("Your browser does not support video playback."))+'</video><p class="clip-caption">'+esc(e.videoCaption||tr("Fictional CCTV reconstruction"))+'</p>';}html+='<div class="cctv-screen"><div class="cam-meta">'+esc(tr("CCTV / {time} / RETAINED FRAME",{time:f.time}))+'</div><p>'+esc(f.caption)+'</p><div class="cam-meta">'+esc(tr("ARCHIVE TRANSCRIPT · FRAME {n} OF {total}",{n:frameIndex+1,total:e.frames.length}))+'</div></div><div class="frame-control">'+button("← Previous","frame",'data-delta="-1" '+(!frameIndex?"disabled":""))+'<span>'+esc(tr("{n} / {total} reviewed",{n:frameSeen.size,total:e.frames.length}))+'</span>'+button("Next →","frame",'data-delta="1" '+(frameIndex===e.frames.length-1?"disabled":""))+'</div>'}
-      html+='<div class="record-paper">'+esc(e.detail)+'</div>'+(done?'<p class="finding"><strong>'+esc(tr("Recorded observation:"))+'</strong> '+esc(e.finding)+'</p><div class="brief-actions">'+button("Back to evidence list","close-evidence","","button button-gold")+'</div>':'<div class="brief-actions">'+button("Mark inspected","collect",'data-id="'+e.id+'" '+(state.result||(e.frames&&frameSeen.size<e.frames.length)?"disabled":""),"button button-gold")+'</div>')+'</section>';
+      if(e.frames){if(e.video)html+=cameraPlayer(e);html+='<div id="cctvTranscript" aria-live="polite">'+cameraTranscript(e)+'</div>'}
+      html+='<div class="record-paper">'+esc(e.detail)+'</div>';
+      const group=labGroup(e.id);
+      if(group)html+=labPanel(e,group);
+      if(!done&&group&&!state.forensics.includes(e.id))html+='<p class="muted">'+esc(tr("Inspect the lab sample before collecting this clue."))+'</p>';
+      html+=(done?'<p class="finding"><strong>'+esc(tr("Recorded observation:"))+'</strong> '+esc(e.finding)+'</p><div class="brief-actions">'+button("Back to evidence list","close-evidence","","button button-gold")+'</div>':'<div class="brief-actions">'+button("Mark inspected","collect",'id="collectEvidence" data-id="'+e.id+'" '+(!canCollect(e)?"disabled":""),"button button-gold")+'</div>')+'</section>';
       return html;
     }
     html+='<div class="evidence-tools" aria-label="'+esc(tr("Evidence filters"))+'">'+types.map(t=>button(t,"filter",'data-filter="'+t+'" aria-pressed="'+(t===evidenceFilter)+'"',t===evidenceFilter?"active":"")).join("")+'</div><div class="evidence-grid">';
-    html+=data.evidence.filter(e=>evidenceFilter==="All"||e.type===evidenceFilter).map(e=>'<article class="evidence-card"><div class="evidence-meta"><span>'+esc(e.code+" / "+tr(e.type))+'</span><span>'+esc(e.time)+'</span></div><div class="evidence-icon">'+icon(e.type)+'</div><h2>'+esc(e.title)+'</h2><p>'+esc(e.summary)+'</p>'+(state.discovered.includes(e.id)?'<span class="tag done">'+esc(tr("✓ INSPECTED"))+'</span>':'<span class="tag">'+esc(tr("UNREVIEWED"))+'</span>')+button("Open clue →","inspect",'data-id="'+e.id+'"')+'</article>').join("")+'</div>';
+    html+=data.evidence.filter(e=>evidenceFilter==="All"||e.type===evidenceFilter).map(e=>'<article class="evidence-card"><div class="evidence-meta"><span>'+esc(e.code+" / "+tr(e.type))+'</span><span>'+esc(e.time)+'</span></div><div class="evidence-icon">'+icon(e.type)+'</div><h2>'+esc(e.title)+'</h2><p>'+esc(e.summary)+'</p>'+(state.discovered.includes(e.id)?'<span class="tag done">'+esc(tr("✓ INSPECTED"))+'</span>':'<span class="tag">'+esc(tr("UNREVIEWED"))+'</span>')+(labGroup(e.id)?'<div class="lab-card-tag">'+esc(tr(state.forensics.includes(e.id)?"Verified lab exhibit":"Lab comparison"))+'</div>':"")+button("Open clue →","inspect",'data-id="'+e.id+'"')+'</article>').join("")+'</div>';
     return html;
   }
   function suspects(){
@@ -139,7 +178,8 @@
     return heading("FINAL REPORT","Make your accusation","Choose who did it, why, how, and three clues that prove your answer. Your score and the solution appear after you submit.")+'<form id="accusationForm" class="accusation-form"><fieldset><legend>'+esc(tr("1. Who did it?"))+'</legend>'+finalChoices("suspect",data.suspects.map(s=>[s.id,s.name+" — "+s.role]))+'</fieldset><fieldset><legend>'+esc(tr("2. Why did they do it?"))+'</legend>'+finalChoices("motive",data.answers.motive)+'</fieldset><fieldset><legend>'+esc(tr("3. How did they do it?"))+'</legend>'+finalChoices("method",data.answers.method)+'</fieldset><fieldset><legend>'+esc(tr("4. Choose exactly three supporting clues"))+'</legend>'+(state.discovered.length?state.discovered.map(id=>'<label class="choice"><input type="checkbox" name="evidence" value="'+id+'"><span>'+esc(ev(id).code+" — "+ev(id).title)+'</span></label>').join(""):'<p class="muted">'+esc(tr("Inspect evidence before submitting."))+'</p>')+'<p id="proofCount" role="status" class="muted">'+esc(tr("{n} / 3 selected",{n:0}))+'</p></fieldset><button type="submit" class="button button-gold" '+(state.discovered.length<3?"disabled":"")+'>'+esc(tr("Submit answer →"))+'</button>'+(!state.result?button("Review previous answers","review-history"):"")+'</form>';
   }
   function confirmation(title,message,action){$("confirmTitle").textContent=tr(title);$("confirmText").textContent=tr(message);confirmAction=action;$("confirmDialog").showModal()}
-  function reset(){confirmation("Restart investigation?","This will erase the current case progress and notebook.",()=>{state=core.initial(data);feedback={};notes.value="";activeEvidence=null;activeSuspect=null;evidenceFilter="All";render("brief",true);toast("New investigation started")})}
+  function reset(){confirmation("Restart investigation?","This will erase the current case progress and notebook.",()=>{state=core.initial(data);feedback={};labFeedback={};notes.value="";activeEvidence=null;activeSuspect=null;evidenceFilter="All";render("brief",true);toast("New investigation started")})}
+  $("closeLabImage").addEventListener("click",()=>$("labImageDialog").close());
   $("cancelConfirm").addEventListener("click",()=>$("confirmDialog").close());
   $("acceptConfirm").addEventListener("click",()=>{$("confirmDialog").close();const action=confirmAction;confirmAction=null;action?.()});
   $("confirmDialog").addEventListener("cancel",()=>{confirmAction=null});
@@ -154,10 +194,17 @@
       case "review-history":{const review=panel.querySelectorAll(".checkpoint-history")[0];if(review){review.open=true;review.scrollIntoView({block:"start",behavior:"instant"});review.querySelector("summary")?.focus({preventScroll:true});}return}
       case "return-checkpoint":{const target=$("checkpointPanel")||$("accusationForm");if(target){target.scrollIntoView({block:"start",behavior:"instant"});target.querySelector("button,input")?.focus({preventScroll:true});}return}
       case "filter":evidenceFilter=filter;break;
-      case "inspect":activeEvidence=id;frameIndex=0;frameSeen=new Set([0]);break;
+      case "inspect":activeEvidence=id;frameIndex=0;frameSeen=new Set([0,...(state.cameraFrames[id]||[])]);if(ev(id)?.frames)state.cameraFrames[id]=[...frameSeen];break;
       case "close-evidence":activeEvidence=null;break;
-      case "frame":frameIndex+=Number(delta);frameSeen.add(frameIndex);break;
-      case "collect":if(!state.result&&!state.discovered.includes(id)){state.discovered.push(id);toast("Evidence added to case file")}break;
+      case "frame":{
+        const e=ev(activeEvidence),next=frameIndex+Number(delta);if(!e?.frames||next<0||next>=e.frames.length)return;
+        frameIndex=next;frameSeen.add(frameIndex);state.cameraFrames[e.id]=[...frameSeen];save();
+        $("cctvTranscript").innerHTML=cameraTranscript(e);
+        $("collectEvidence")?.toggleAttribute?.("disabled",!canCollect(e));return;
+      }
+      case "video-replay":case "video-back":case "video-forward":case "video-retry":cameraAction(action);return;
+      case "lab-zoom":$("labLargeImage").src=b.dataset.src;$("labLargeImage").alt=b.dataset.label;$("labImageTitle").textContent=b.dataset.label;$("labImageDialog").showModal();return;
+      case "collect":if(activeEvidence===id&&canCollect(ev(id))&&!state.discovered.includes(id)){state.discovered.push(id);toast("Evidence added to case file")}break;
       case "suspect":activeSuspect=id;break;
       case "close-suspect":activeSuspect=null;break;
       case "ask":if(!state.result&&!state.interviews.includes(id+":"+question))state.interviews.push(id+":"+question);break;
@@ -179,6 +226,11 @@
   panel.addEventListener("submit",event=>{
     event.preventDefault();if(state.result)return;
     const form=event.target;
+    if(form.id==="labForm"){
+      const group=labGroup(activeEvidence);if(!group)return;
+      const valid=lab.verify(state,data.id,activeEvidence,new FormData(form).get("labAnswer"));
+      labFeedback[activeEvidence]=!valid;render();return;
+    }
     if(form.id==="checkpointForm"){
       const q=checkpoints.question(data.id,current,i18n.lang), answer=q?new FormData(form).get("checkpointAnswer"):null;
       const result=core.verifyCheckpoint(data,state,current,answer,q?.correct);

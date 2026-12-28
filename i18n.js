@@ -5,6 +5,37 @@
   else root.BlackvaultI18n=api.init(root);
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
   const ar={
+    "Open each clue and inspect its records. Review CCTV footage and verify forensic comparisons before collecting the clue.":"افتح كل دليل وافحص سجلاته. راجع تسجيلات المراقبة وتحقق من المقارنات الجنائية قبل جمع الدليل.",
+    "Forensic laboratory":"مختبر الأدلة الجنائية",
+    "FINGERPRINT ANALYSIS":"تحليل البصمات",
+    "FOOTWEAR IMPRESSION":"تحليل آثار الأحذية",
+    "Fictional laboratory sample":"عينة مختبرية خيالية",
+    "Questioned trace":"الأثر قيد الفحص",
+    "Reference {n}":"العينة المرجعية {n}",
+    "Tap any image to examine it at full size. Compare the ridge flow and interruptions to the reference cards.":"اضغط على أي صورة لتكبيرها. قارن اتجاه خطوط البصمة والانقطاعات بالعينات المرجعية.",
+    "Tap any image to examine it at full size. Compare the tread shapes and spacing with the reference cards.":"اضغط على أي صورة لتكبيرها. قارن أشكال نقوش النعل والمسافات بينها بالعينات المرجعية.",
+    "Which reference is consistent with the trace?":"أي عينة مرجعية تتوافق مع الأثر؟",
+    "Verify comparison":"تحقق من المقارنة",
+    "Comparison not verified. Examine the images again.":"لم يتم التحقق من المقارنة. أعد فحص الصور.",
+    "Comparison verified":"تم التحقق من المقارنة",
+    "Consistent with {reference}: {identity}.":"يتوافق مع العينة {reference}: {identity}.",
+    "A compatible pattern does not prove who left it, when it was deposited, or who committed the crime.":"توافق النمط لا يثبت هوية من ترك الأثر أو وقت تركه أو من ارتكب الجريمة.",
+    "Open enlarged image":"افتح الصورة المكبّرة",
+    "Close image":"أغلق الصورة",
+    "Lab comparison":"مقارنة مختبرية",
+    "Inspect the lab sample before collecting this clue.":"افحص العينة المختبرية قبل جمع هذا الدليل.",
+    "Camera playback":"تشغيل تسجيل المراقبة",
+    "Replay clip":"أعد تشغيل المقطع",
+    "Back 5s":"ارجع 5 ثوانٍ",
+    "Forward 5s":"تقدّم 5 ثوانٍ",
+    "Playback speed":"سرعة التشغيل",
+    "Video could not load. Retry or review the retained records below.":"تعذّر تحميل الفيديو. حاول مجدداً أو راجع السجلات المحفوظة أدناه.",
+    "Retry video":"أعد تحميل الفيديو",
+    "Retained camera records":"سجلات الكاميرا المحفوظة",
+    "The short reconstruction and the archive records are separate: review every retained record.":"المقطع المعاد تمثيله وسجلات الأرشيف منفصلان: راجع جميع السجلات المحفوظة.",
+    "Verified lab exhibit":"دليل مختبري تم التحقق منه",
+    "Use the original case records alongside this fictional lab exercise.":"استعن بسجلات القضية الأصلية إلى جانب هذا التمرين المختبري الخيالي.",
+
     "Case {n}":"القضية {n}","Case {n} — BLACKVAULT":"القضية {n} — BLACKVAULT","{title} — BLACKVAULT Investigation":"{title} — تحقيق BLACKVAULT",
     "Progress saved on this device":"تم حفظ تقدمك على هذا الجهاز","Storage unavailable — progress lasts until exit":"التخزين غير متاح — سيُحفظ تقدمك حتى مغادرة الصفحة فقط",
     "{n} / {total} evidence inspected":"تم فحص {n} من {total} أدلة","CASE CLOSED":"القضية مغلقة","INVESTIGATION OPEN":"التحقيق جارٍ",
@@ -63,7 +94,7 @@
     try{w.localStorage.setItem("blackvault:language",api.lang)}catch{}
     const d=w.document;
     d.documentElement.lang=api.lang;d.documentElement.dir=api.isArabic?"rtl":"ltr";
-    api.url=(href,lang=api.lang)=>{const u=new URL(href,w.location.href);u.searchParams.set("lang",lang);u.searchParams.set("build","6");return u.href;};
+    api.url=(href,lang=api.lang)=>{const u=new URL(href,w.location.href);u.searchParams.set("lang",lang);u.searchParams.set("build","7");return u.href;};
     api.localizeCase=c=>api.isArabic?w.BlackvaultArabic.localize(c):c;
     if(api.isArabic){
       d.querySelectorAll("[data-ar]").forEach(el=>el.textContent=el.dataset.ar);

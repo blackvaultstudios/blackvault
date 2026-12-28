@@ -64,3 +64,12 @@ This is a local-browser solo release. All case answers are included in client-si
 Multiplayer is deliberately deferred until the project owner and developer plan the room, hosting, database and synchronization architecture together. Account progression, actual suspect portraits, more visual evidence, and real-browser/device verification remain future work.
 
 © 2026 BLACKVAULT STUDIOS
+
+
+### Forensics and CCTV (v7)
+
+Eleven fictional lab comparisons are available across all six cases: fingerprint and footwear impressions with four shuffled control samples. Players can enlarge the visual exhibits, compare patterns, and verify a match without revealing the correct answer after a failed attempt. Successful comparisons are saved locally and required before collecting new evidence with a lab exhibit. Prior saved evidence remains collected. The lab results deliberately distinguish compatibility with a reference sample from personal identification or proof of guilt. All scan images are synthetic, generated with `scripts/generate-forensics.py` (Pillow + NumPy), not sourced from real biometric data.
+
+The two existing original fictional CCTV MP4 reconstructions (archive and railway station) support native video controls, ±5-second seeks, replay, speed selection, elapsed time and retry. Retained archive descriptions are reviewed independently of the short video; frame navigation does not reload the player and reviews are saved. Both files are H.264/yuv420p with no decoding errors. Cases without a CCTV record retain their original evidence-based narratives.
+
+Run the game tests with `node --test tests/*.test.js`.

@@ -52,7 +52,7 @@
     }
     return result;
   }
-  function initial(data){return {version:1,choiceSeed:Math.floor(Math.random()*4294967296),checkpoints:[],discovered:[],interviews:[],timeline:[...data.timelineStart],connections:[],notes:"",result:null};}
+  function initial(data){return {version:1,choiceSeed:Math.floor(Math.random()*4294967296),checkpoints:[],discovered:[],forensics:[],cameraFrames:{},interviews:[],timeline:[...data.timelineStart],connections:[],notes:"",result:null};}
   function normalize(data,state){
     const base=initial(data);
     if(!state||state.version!==1)return base;
@@ -60,10 +60,13 @@
     const questions=new Set(data.suspects.flatMap(s=>s.questions.map((_,i)=>s.id+":"+i)));
     const events=new Set(data.timeline.map(x=>x.id));
     const discovered=unique(Array.isArray(state.discovered)?state.discovered.filter(x=>evidence.has(x)):[]);
+    const forensics=unique(Array.isArray(state.forensics)?state.forensics.filter(x=>evidence.has(x)):[]);
+    const cameraFrames={};
+    for(const e of data.evidence.filter(x=>Array.isArray(x.frames))){const saved=state.cameraFrames?.[e.id];if(Array.isArray(saved))cameraFrames[e.id]=unique(saved.filter(n=>Number.isInteger(n)&&n>=0&&n<e.frames.length));}
     const interviews=unique(Array.isArray(state.interviews)?state.interviews.filter(x=>questions.has(x)):[]);
     const tl=Array.isArray(state.timeline)&&state.timeline.length===events.size&&unique(state.timeline).length===events.size&&state.timeline.every(x=>events.has(x))?state.timeline:base.timeline;
     const connections=unique(Array.isArray(state.connections)?state.connections.filter(x=>typeof x==="string"&&x.split("|").length===2&&x.split("|").every(y=>discovered.includes(y))&&x.split("|")[0]!==x.split("|")[1]).map(x=>pair(...x.split("|"))):[]);
-    const next={...base,choiceSeed:Number.isInteger(state.choiceSeed)&&state.choiceSeed>=0&&state.choiceSeed<=4294967295?state.choiceSeed:base.choiceSeed,discovered,interviews,timeline:tl,connections,notes:typeof state.notes==="string"?state.notes.slice(0,4000):""};
+    const next={...base,choiceSeed:Number.isInteger(state.choiceSeed)&&state.choiceSeed>=0&&state.choiceSeed<=4294967295?state.choiceSeed:base.choiceSeed,discovered,forensics,cameraFrames,interviews,timeline:tl,connections,notes:typeof state.notes==="string"?state.notes.slice(0,4000):""};
     const saved=Array.isArray(state.checkpoints)?state.checkpoints:[];
     for(const stage of checkpointStages){
       if(!saved.includes(stage)||!stageReady(data,next,stage)||(stage==="timeline"&&!timelineCorrect(data,next))||(stage==="board"&&!boardCorrect(data,next)))break;

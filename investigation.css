@@ -204,3 +204,27 @@ html[dir="rtl"] .history-content,html[dir="rtl"] .history-entry>summary,html[dir
 .checkpoint-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .history-body>.button{margin-top:8px}
 @media(max-width:650px){.checkpoint-actions{flex-direction:column;align-items:stretch}.checkpoint-actions .button{width:100%}.history-body>.button{width:100%}}
+
+/* Real interactive media and forensic comparison workspace */
+.camera-player{margin:20px 0;min-width:0}.camera-player h3,#cctvTranscript h3{font-size:16px;margin:14px 0;color:var(--gold2)}
+.camera-monitor{background:#000;border:1px solid #536152;padding:5px}.camera-monitor .evidence-video{margin:0;max-height:none;aspect-ratio:16/9;object-fit:contain;border:0}
+.camera-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.camera-toolbar .button{min-height:38px;font-size:12px;padding:8px 10px}.camera-speed{display:flex;gap:6px;align-items:center;color:#b8b2a7;font-size:12px}
+.camera-speed select{padding:8px;color:#e7e0d3;background:#151512;border:1px solid var(--line);font:inherit}
+#cameraTime{margin-inline-start:auto;font:12px var(--mono);color:var(--gold2)}.camera-error{color:#e9b2a3;background:#291b17;border:1px solid #8a4b3d;padding:12px;font-size:13px}
+.lab-panel{margin:22px 0 16px;padding:18px;border:1px solid #65563d;background:#101412;min-width:0}
+.lab-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.lab-header h3{margin:6px 0;font-size:21px;color:#e8e5d9}.lab-badge{padding:5px 8px;border:1px solid #596154;color:#b9c7b6;font-size:10px;text-align:center;max-width:140px}
+.lab-panel p.lab-instruction{font-size:13px;color:#b4baa9;margin:8px 0 16px}
+.lab-comparison{display:grid;grid-template-columns:1fr 1.35fr;gap:12px;align-items:start;direction:ltr}
+.lab-references{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lab-scan{display:flex;flex-direction:column;border:1px solid #676c59;background:#202620;padding:5px;cursor:zoom-in;width:100%;color:#e0e1d6;min-width:0;overflow:hidden;text-align:start;box-sizing:border-box}
+.lab-scan:hover,.lab-scan:focus-visible{border-color:var(--gold2);outline:1px solid var(--gold2)}
+.lab-scan img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;background:#c8c8bd;border-radius:1px}.lab-scan span{font-size:11px;display:flex;justify-content:space-between;gap:3px;padding:8px 2px;align-items:center}
+html[dir="rtl"] .lab-scan span{direction:rtl}.lab-scan b{color:var(--gold2);font-size:16px}.lab-trace .lab-scan{border:1px solid #b89657}
+.lab-panel fieldset{border:0;margin:18px 0 12px;padding:0;min-width:0}.lab-panel legend{color:#e4dfd0;font-weight:600;margin-bottom:10px;font-size:14px}
+.lab-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.lab-choices .choice{margin:0;min-width:0;padding:9px}
+.lab-result{background:#17251d;border:1px solid #55725c;padding:14px;margin-top:16px}.lab-result strong{color:#b6dab9}.lab-result p:last-child{font-size:12px;color:#b5c2af;margin-bottom:0}
+.lab-failure{color:#f0baaa!important;border-inline-start:3px solid #b76f55;padding-inline-start:10px}.lab-card-tag{font-size:11px;color:#bebc9f}
+.lab-image-dialog{box-sizing:border-box;width:min(560px,94vw);max-height:94dvh;padding:12px;color:#eee8d7;background:#121713;border:1px solid var(--gold);overflow:auto}.lab-image-dialog::backdrop{background:rgba(0,0,0,.88)}
+.lab-image-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px}.lab-image-dialog img{display:block;max-width:100%;max-height:77dvh;width:auto;height:auto;margin:auto;object-fit:contain;image-rendering:auto;background:#c7c7bc}
+@media(max-width:620px){.lab-panel{padding:11px}.lab-comparison{gap:8px;grid-template-columns:1fr 1.25fr}.lab-references{gap:5px}.lab-scan{padding:3px}.lab-scan span{font-size:10px;padding:5px 1px}.lab-scan b{font-size:12px}.lab-header h3{font-size:18px}.lab-badge{font-size:9px;max-width:105px}.camera-toolbar .button{font-size:11px;padding:6px 8px}.camera-speed{width:auto}.lab-choices .choice{font-size:12px}}
