@@ -80,7 +80,24 @@ const data={
 const digits=s=>String(s??"").replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c));
 const norm=s=>digits(s).normalize("NFKC").toLowerCase().replace(/[\u064b-\u065f\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/\s+/g," ").trim().replace(/[.]$/,"");
 function challenge(id,stage,lang="en"){const c=data[id]?.[stage];return c?{prompt:lang==="ar"?c.arQuestion:c.question,answer:lang==="ar"?c.arAnswer:c.answer}:null}
-function verify(id,stage,answer){const c=data[id]?.[stage];return !c||[c.answer,c.arAnswer,...c.aliases].some(x=>norm(x)===norm(answer))}
+function verify(id,stage,answer){
+ const c=data[id]?.[stage];if(!c)return true;const v=norm(answer),expected=norm(c.answer);
+ if([c.answer,c.arAnswer,...c.aliases].some(x=>norm(x)===v))return true;
+ // Formatting is forgiving, but exact factual values are still required.
+ if(/^\d{2}:\d{2}$/.test(expected)){
+  const m=v.match(/^(?:at\s+|الساعه\s+|الساعة\s+)?(\d{1,2})\s*[:h.]\s*(\d{2})\s*(am|pm|a\.m\.|p\.m\.|صباحا|مساء|مساءً|ص|م)?$/);
+  if(!m)return false;let h=Number(m[1]),min=Number(m[2]);if(m[3]){if(h<1||h>12)return false;const pm=/^(?:p|م)/.test(m[3]);h=(h%12)+(pm?12:0)}return h<24&&min<60&&String(h).padStart(2,"0")+":"+String(min).padStart(2,"0")===expected;
+ }
+ if(/^\d+$/.test(expected)){
+  const m=v.match(/^(\d{1,3}(?:[,٬ ]\d{3})+|\d+)\s*(?:minutes?|mins?|rooms?|usd|dollars?|دقيق[هة]|دقائق|غرف[هة]|غرف|دولار(?:ات)?|\$)?$/);
+  return !!m&&Number(m[1].replace(/[,٬ ]/g,""))===Number(expected);
+ }
+ if(/^[a-z]+-\d+$/.test(expected)){
+  const m=v.match(/^(?:(?:badge|code|role|operator|receipt|exhibit|item|reference|account|رمز|بطاق[هة]|حساب|دليل|ايصال|معرف)\s+)?([a-z]+)\s*[-‐‑–—]?\s*(\d+)$/);
+  return !!m&&m[1]+"-"+m[2]===expected;
+ }
+ return false;
+}
 function add(cases){
  for(const c of cases){const x=data[c.id];if(!x)continue;
   c.edition=9;c.difficulty="Expert";c.duration=x.duration;

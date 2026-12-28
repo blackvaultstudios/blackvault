@@ -37,6 +37,18 @@ and full end-to-end browser scoring verification remain pending. The optional
 `node tests/browser-field.cjs` mobile regression requires a working Chromium
 binary; the local launcher lacks its underlying executable.
 
+### Flexible written answers (V9.1)
+
+All six cases now accept natural English and Arabic deductions, common
+Lebanese Arabic wording, alternative keywords, and small spelling mistakes.
+Culprit names can be written in sentences; exact evidence references and
+numeric facts accept common equivalent formatting. Clearly incorrect
+conclusions and the original distractors remain rejected without revealing
+the correct answer. The deterministic checker is free and requires no AI
+API; unusual valid phrasing or complex negation may still need rewording.
+The regression suite now has 63 passing tests, including 60 bilingual
+paraphrases and original distractors, suspect names, spelling and formatting.
+
 ## V8 development branch — separate test Worker only
 
 This branch started with a **free local-network multiplayer** version and written
